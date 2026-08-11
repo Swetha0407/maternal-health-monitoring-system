@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Assignments — Embrio Admin</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.assign-card { background:linear-gradient(135deg,var(--accent-light),var(--warm-white)); border-radius:var(--radius); padding:2rem; border:1px solid var(--border-soft); margin-bottom:1.5rem; }
+.assign-arrow { font-size:2rem; color:var(--accent); text-align:center; padding:.5rem; }
+.patient-select-item { display:flex; align-items:center; gap:.75rem; padding:.75rem 1rem; border-radius:var(--radius-sm); border:1.5px solid var(--border); background:var(--warm-white); cursor:pointer; transition:var(--tr); margin-bottom:.4rem; }
+.patient-select-item:hover  { border-color:var(--accent); background:var(--accent-light); }
+.patient-select-item.active { border-color:var(--accent); background:var(--accent-light); box-shadow:0 0 0 3px rgba(47,109,181,.15); }
+.patient-select-item .unassigned-dot { width:8px; height:8px; border-radius:50%; background:#f39c12; flex-shrink:0; }
+.patient-select-item .assigned-dot   { width:8px; height:8px; border-radius:50%; background:#27ae60; flex-shrink:0; }
+.doctor-option { display:flex; align-items:center; gap:.75rem; padding:.8rem 1rem; border-radius:var(--radius-sm); border:1.5px solid var(--border); background:var(--warm-white); cursor:pointer; transition:var(--tr); margin-bottom:.4rem; }
+.doctor-option:hover  { border-color:var(--accent); background:var(--accent-light); }
+.doctor-option.active { border-color:var(--accent); background:var(--accent-light); box-shadow:0 0 0 3px rgba(47,109,181,.15); }
+.current-assignments { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; }
+.assign-pair { background:var(--warm-white); border-radius:var(--radius-sm); border:1px solid var(--border-soft); padding:1.1rem; display:flex; align-items:center; gap:.85rem; transition:var(--tr); }
+.assign-pair:hover { box-shadow:var(--shadow); }
+</style>
+</head>
+<body class="admin-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Admin Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="/embrio/admin/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <div class="sidebar-section">Management</div>
+      <a href="/embrio/admin/patients.html">    <span class="ni">👥</span> Patients</a>
+      <a href="/embrio/admin/doctors.html">     <span class="ni">👩‍⚕️</span> Doctors</a>
+      <a href="/embrio/admin/assignments.html" class="active"><span class="ni">🔗</span> Assignments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <h2>🔗 Doctor–Patient Assignments</h2>
+        <p>Assign a doctor to each patient. Only the assigned doctor can access that patient's records.</p>
+      </div>
+    </div>
+
+    <!-- Assignment info banner -->
+    <div class="alert alert-info fu mb-2">
+      ℹ️ <div><strong>Assignment Rule:</strong> Each patient can only have one assigned doctor. Reassigning will replace the previous assignment. The assigned doctor is the only one who can view and edit that patient's health data.</div>
+    </div>
+
+    <!-- Assignment form -->
+    <div class="assign-card fu">
+      <h3 style="font-size:1.1rem;margin-bottom:1.5rem">➕ Assign / Reassign Doctor</h3>
+      <div id="assignAlert"></div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start">
+
+        <!-- Patient picker -->
+        <div>
+          <label>Step 1 — Select Patient</label>
+          <input type="search" id="patPickSearch" placeholder="Search patient..." oninput="filterPatPick(this.value)" style="margin-bottom:.6rem;margin-top:.4rem">
+          <div id="patPickList" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.35rem">
+            <p style="color:var(--text-soft);padding:.5rem;font-size:.85rem">Loading patients...</p>
+          </div>
+          <div id="selectedPatInfo" style="margin-top:.6rem;font-size:.82rem;color:var(--accent-dark);font-weight:600;min-height:1.2rem"></div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="assign-arrow" style="padding-top:2.5rem">→</div>
+
+        <!-- Doctor picker -->
+        <div>
+          <label>Step 2 — Select Doctor</label>
+          <input type="search" id="docPickSearch" placeholder="Search doctor..." oninput="filterDocPick(this.value)" style="margin-bottom:.6rem;margin-top:.4rem">
+          <div id="docPickList" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.35rem">
+            <p style="color:var(--text-soft);padding:.5rem;font-size:.85rem">Loading doctors...</p>
+          </div>
+          <div id="selectedDocInfo" style="margin-top:.6rem;font-size:.82rem;color:var(--accent-dark);font-weight:600;min-height:1.2rem"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-accent btn-lg" onclick="doAssign()" id="assignBtn" disabled>
+          🔗 Confirm Assignment
+        </button>
+        <p style="font-size:.82rem;color:var(--text-soft)">Select both a patient and a doctor to enable this button</p>
+      </div>
+    </div>
+
+    <!-- Current assignments -->
+    <div class="card fu d1">
+      <div class="card-header">
+        <div class="card-icon ci-accent">🔗</div>
+        <div><h3 style="font-size:1rem">Current Assignments</h3><p style="font-size:.8rem;color:var(--text-soft)">All active doctor–patient pairs</p></div>
+        <div style="margin-left:auto">
+          <span class="badge b-confirmed" id="assignedCount">— assigned</span>
+          &nbsp;
+          <span class="badge b-warning" id="unassignedCount">— unassigned</span>
+        </div>
+      </div>
+
+      <!-- Tabs: assigned / unassigned -->
+      <div class="tab-bar mb-2">
+        <button class="tab-btn active" onclick="showAssignTab('assigned',this)">✅ Assigned</button>
+        <button class="tab-btn"        onclick="showAssignTab('unassigned',this)">⚠️ Unassigned</button>
+        <button class="tab-btn"        onclick="showAssignTab('all',this)">All Patients</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="assignTable">
+          <thead><tr><th>Patient</th><th>Age</th><th>Pregnancy Week</th><th>Assigned Doctor</th><th>Specialization</th><th>Action</th></tr></thead>
+          <tbody id="assignTbody"><tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(4,1fr)">
+    <a href="/embrio/admin/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/admin/patients.html"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/admin/doctors.html"><span class="mn-icon">👩‍⚕️</span>Doctors</a>
+    <a href="/embrio/admin/assignments.html" class="active"><span class="mn-icon">🔗</span>Assign</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+let allPatients = [], allDoctors = [];
+let selectedPat = null, selectedDoc = null;
+let currentTab = 'assigned';
+
+// ── Filter pickers ────────────────────────────────────────────
+function filterPatPick(q) { renderPatPick(allPatients.filter(p => p.name.toLowerCase().includes(q.toLowerCase()))); }
+function filterDocPick(q) { renderDocPick(allDoctors.filter(d => d.name.toLowerCase().includes(q.toLowerCase()))); }
+
+function renderPatPick(list) {
+  const el = document.getElementById('patPickList');
+  if (!list.length) { el.innerHTML = '<p style="color:var(--text-soft);padding:.5rem;font-size:.85rem">No patients found.</p>'; return; }
+  el.innerHTML = list.map(p => `
+    <div class="patient-select-item ${selectedPat===p.id?'active':''}" onclick="selectPat(${p.id},'${p.name.replace(/'/g,"\\'")}','${p.doctor||'Unassigned'}')">
+      <div class="${p.doctor==='Unassigned'?'unassigned-dot':'assigned-dot'}"></div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:.88rem">${p.name}</div>
+        <div style="font-size:.75rem;color:var(--text-soft)">Week ${p.week} · ${p.doctor==='Unassigned'?'<span style="color:#d68910">Unassigned</span>':`Dr. ${p.doctor}`}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderDocPick(list) {
+  const el = document.getElementById('docPickList');
+  if (!list.length) { el.innerHTML = '<p style="color:var(--text-soft);padding:.5rem;font-size:.85rem">No doctors found.</p>'; return; }
+  el.innerHTML = list.map(d => `
+    <div class="doctor-option ${selectedDoc===d.id?'active':''}" onclick="selectDoc(${d.id},'${d.name.replace(/'/g,"\\'")}','${d.spec||''}')">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0">👩‍⚕️</div>
+      <div>
+        <div style="font-weight:600;font-size:.88rem">${d.name}</div>
+        <div style="font-size:.75rem;color:var(--text-soft)">${d.spec||'—'} · ${d.patients} patient(s)</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectPat(id, name, currentDoc) {
+  selectedPat = id;
+  document.getElementById('selectedPatInfo').innerHTML = `✓ Selected: <strong>${name}</strong> (currently: ${currentDoc})`;
+  renderPatPick(allPatients);
+  checkAssignBtn();
+}
+
+function selectDoc(id, name, spec) {
+  selectedDoc = id;
+  document.getElementById('selectedDocInfo').innerHTML = `✓ Selected: <strong>${name}</strong> ${spec?`(${spec})`:''}`;
+  renderDocPick(allDoctors);
+  checkAssignBtn();
+}
+
+function checkAssignBtn() {
+  document.getElementById('assignBtn').disabled = !(selectedPat && selectedDoc);
+}
+
+async function doAssign() {
+  if (!selectedPat || !selectedDoc) return;
+  const result = await api('admin.cgi', { action:'assign_doctor', doctor_id:selectedDoc, patient_id:selectedPat });
+  const alertEl = document.getElementById('assignAlert');
+  if (result && result.ok) {
+    alertEl.innerHTML = '<div class="alert alert-success">✅ Doctor assigned successfully! The patient has been notified.</div>';
+    selectedPat = null; selectedDoc = null;
+    document.getElementById('selectedPatInfo').innerHTML = '';
+    document.getElementById('selectedDocInfo').innerHTML = '';
+    document.getElementById('assignBtn').disabled = true;
+    await loadAll();
+    setTimeout(() => alertEl.innerHTML = '', 4000);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result?.message || 'Assignment failed'}</div>`;
+  }
+}
+
+// ── Assignment table ──────────────────────────────────────────
+function showAssignTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAssignTable();
+}
+
+function renderAssignTable() {
+  let list = allPatients;
+  if (currentTab === 'assigned')   list = allPatients.filter(p => p.doctor !== 'Unassigned');
+  if (currentTab === 'unassigned') list = allPatients.filter(p => p.doctor === 'Unassigned');
+
+  const tbody = document.getElementById('assignTbody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">No ${currentTab} patients.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(p => {
+    const doc = allDoctors.find(d => d.name === p.doctor);
+    return `<tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td>${p.week} wks</td>
+      <td>${p.doctor === 'Unassigned'
+        ? '<span class="badge b-warning">⚠️ Unassigned</span>'
+        : `<span class="badge b-confirmed">✓ ${p.doctor}</span>`}</td>
+      <td style="font-size:.83rem;color:var(--text-soft)">${doc?.spec||'—'}</td>
+      <td>
+        <button class="btn btn-accent btn-sm" onclick="quickSelect(${p.id},'${p.name.replace(/'/g,"\\'")}','${p.doctor}')">
+          🔗 ${p.doctor==='Unassigned'?'Assign':'Reassign'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function quickSelect(pid, pname, currentDoc) {
+  selectPat(pid, pname, currentDoc);
+  document.querySelector('.assign-card').scrollIntoView({ behavior:'smooth' });
+  renderPatPick(allPatients);
+}
+
+async function loadAll() {
+  const [pd, dd] = await Promise.all([
+    api('admin.cgi', { action:'all_patients' }),
+    api('admin.cgi', { action:'all_doctors' })
+  ]);
+
+  allPatients = pd?.patients || [];
+  allDoctors  = dd?.doctors  || [];
+
+  renderPatPick(allPatients);
+  renderDocPick(allDoctors);
+  renderAssignTable();
+
+  const assigned   = allPatients.filter(p => p.doctor !== 'Unassigned').length;
+  const unassigned = allPatients.filter(p => p.doctor === 'Unassigned').length;
+  document.getElementById('assignedCount').textContent   = `${assigned} assigned`;
+  document.getElementById('unassignedCount').textContent = `${unassigned} unassigned`;
+}
+
+// Pre-select from URL param
+const params = new URLSearchParams(window.location.search);
+const prePatId = params.get('pid');
+const preDocId = params.get('did');
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadAll();
+  if (prePatId) {
+    const pat = allPatients.find(p => p.id == prePatId);
+    if (pat) selectPat(pat.id, pat.name, pat.doctor);
+  }
+  if (preDocId) {
+    const doc = allDoctors.find(d => d.id == preDocId);
+    if (doc) selectDoc(doc.id, doc.name, doc.spec);
+  }
+});
+</script>
+</body>
+</html>

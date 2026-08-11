@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctors — Embrio Admin</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.doc-card { background:var(--warm-white); border-radius:var(--radius); border:1px solid var(--border-soft); padding:1.4rem; transition:var(--tr); }
+.doc-card:hover { box-shadow:var(--shadow); }
+.doc-avatar-admin { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--accent-light),var(--brand-light)); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+.doc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.1rem; }
+.add-panel { background:linear-gradient(135deg,var(--accent-light),var(--warm-white)); border-radius:var(--radius); padding:2rem; border:1px solid var(--border-soft); }
+</style>
+</head>
+<body class="admin-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Admin Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="/embrio/admin/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <div class="sidebar-section">Management</div>
+      <a href="/embrio/admin/patients.html">    <span class="ni">👥</span> Patients</a>
+      <a href="/embrio/admin/doctors.html" class="active"><span class="ni">👩‍⚕️</span> Doctors</a>
+      <a href="/embrio/admin/assignments.html"> <span class="ni">🔗</span> Assignments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>👩‍⚕️ Doctor Management</h2><p>Add, view and manage doctor accounts</p></div>
+      <button class="btn btn-accent btn-sm" onclick="toggleAddForm()">➕ Add Doctor</button>
+    </div>
+
+    <!-- Add doctor form -->
+    <div class="add-panel hidden fu mb-2" id="addDoctorPanel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <h3 style="font-size:1.1rem">➕ Register New Doctor</h3>
+        <button onclick="toggleAddForm()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-soft)">✕</button>
+      </div>
+      <div id="addDocAlert"></div>
+      <form id="addDocForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" placeholder="Dr. Full Name" required>
+            <div class="form-error">Name is required</div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" name="email" placeholder="doctor@embrio.in" required>
+            <div class="form-error">Valid email required</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" name="password" placeholder="Minimum 8 characters" required>
+            <div class="form-error">Password required</div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="phone" placeholder="10-digit number">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Specialization</label>
+            <select name="specialization">
+              <option value="">Select Specialization</option>
+              <option>Obstetrics &amp; Gynecology</option>
+              <option>Maternal-Fetal Medicine</option>
+              <option>High-Risk Pregnancy</option>
+              <option>Prenatal Care</option>
+              <option>Gynecology &amp; Obstetrics</option>
+              <option>Neonatology</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Qualification</label>
+            <input type="text" name="qualification" placeholder="e.g. MBBS, MD (OBG)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Availability Timing</label>
+          <input type="text" name="availability" placeholder="e.g. Mon–Fri 9AM–5PM">
+        </div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button type="submit" class="btn btn-accent">💾 Register Doctor</button>
+          <button type="reset"  class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Doctors list -->
+    <div class="doc-grid" id="docGrid">
+      <p style="color:var(--text-soft)">Loading doctors...</p>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(4,1fr)">
+    <a href="/embrio/admin/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/admin/patients.html"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/admin/doctors.html" class="active"><span class="mn-icon">👩‍⚕️</span>Doctors</a>
+    <a href="/embrio/admin/assignments.html"><span class="mn-icon">🔗</span>Assign</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+function toggleAddForm() {
+  const panel = document.getElementById('addDoctorPanel');
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    panel.scrollIntoView({ behavior:'smooth' });
+  }
+}
+
+async function loadDoctors() {
+  const data = await api('admin.cgi', { action:'all_doctors' });
+  if (!data || !data.ok) return;
+  const grid = document.getElementById('docGrid');
+
+  if (!data.doctors.length) {
+    grid.innerHTML = '<p style="color:var(--text-soft)">No doctors registered yet. Add the first doctor above.</p>';
+    return;
+  }
+
+  grid.innerHTML = data.doctors.map(d => `
+    <div class="doc-card fu">
+      <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.85rem">
+        <div class="doc-avatar-admin">👩‍⚕️</div>
+        <div>
+          <div style="font-weight:700;font-size:.98rem">${d.name}</div>
+          <div style="font-size:.8rem;color:var(--text-soft)">${d.spec||'—'}</div>
+        </div>
+        <div style="margin-left:auto">${d.active==1
+          ? '<span class="badge b-active">Active</span>'
+          : '<span class="badge b-inactive">Inactive</span>'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;font-size:.83rem;color:var(--text-soft);margin-bottom:.9rem">
+        <div>🎓 ${d.qual||'—'}</div>
+        <div>📞 ${d.phone||'—'}</div>
+        <div>📧 ${d.email}</div>
+        <div>🕐 ${d.avail||'—'}</div>
+        <div>👥 ${d.patients} patient(s) assigned</div>
+      </div>
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+        <a href="/embrio/admin/assignments.html?did=${d.id}" class="btn btn-accent btn-sm">🔗 Assign Patient</a>
+        <button class="btn btn-sm ${d.active==1?'btn-danger':'btn-success'}"
+          onclick="toggleDoc(${d.id},${d.active==1?0:1},this)">
+          ${d.active==1?'Deactivate':'Activate'}
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+async function toggleDoc(userId, newActive, btn) {
+  btn.disabled = true;
+  const result = await api('admin.cgi', { action:'toggle_user', user_id:userId, active:newActive });
+  if (result && result.ok) {
+    toast(`Doctor account ${newActive?'activated':'deactivated'}`, 'success');
+    loadDoctors();
+  } else {
+    toast('Update failed','error');
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('addDocForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  data.action = 'add_doctor';
+  const alertEl = document.getElementById('addDocAlert');
+  alertEl.innerHTML = '';
+
+  const result = await api('admin.cgi', data);
+  if (result && result.ok) {
+    alertEl.innerHTML = '<div class="alert alert-success">✅ Doctor registered successfully!</div>';
+    e.target.reset();
+    loadDoctors();
+    setTimeout(() => alertEl.innerHTML = '', 3000);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result?.message || 'Registration failed'}</div>`;
+  }
+});
+
+// Open add form if hash = #add
+if (window.location.hash === '#add') toggleAddForm();
+
+document.addEventListener('DOMContentLoaded', loadDoctors);
+</script>
+</body>
+</html>

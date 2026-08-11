@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Embrio Patient</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="dash-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo">
+        <img src="../assets/logo2.png" alt="Embrio">
+        <span class="brand-name">Embrio</span>
+      </div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/patient/dashboard.html" class="active"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/patient/records.html">  <span class="ni">📊</span> Health Records</a>
+      <a href="/embrio/patient/pregnancy.html"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="/embrio/patient/appointments.html"><span class="ni">📅</span> Appointments</a>
+      <a href="/embrio/patient/emergency.html"><span class="ni">🚨</span> Emergency</a>
+      <a href="/embrio/patient/profile.html"> <span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <h2 id="welcomeMsg">Good morning! 🌸</h2>
+        <p>Here's your health overview for today</p>
+      </div>
+      <a href="/embrio/patient/appointments.html" class="btn btn-primary btn-sm">+ Book Appointment</a>
+    </div>
+
+    <!-- Alerts -->
+    <div id="alertsBox"></div>
+
+    <!-- Stats row -->
+    <div class="stats-grid fu">
+      <div class="stat-card">
+        <div class="stat-icon">🤰</div>
+        <div class="stat-val" id="statWeek">—</div>
+        <div class="stat-lbl">Pregnancy Week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val" id="statDue" style="font-size:1.1rem">—</div>
+        <div class="stat-lbl">Due Date</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👩‍⚕️</div>
+        <div class="stat-val" id="statDoc" style="font-size:.9rem;line-height:1.2">—</div>
+        <div class="stat-lbl">Your Doctor</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🩸</div>
+        <div class="stat-val" id="statBG">—</div>
+        <div class="stat-lbl">Blood Group</div>
+      </div>
+    </div>
+
+    <!-- Pregnancy tracker + Baby info -->
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+      <div class="card fu d1">
+        <div class="card-header">
+          <div class="card-icon ci-brand">🤰</div>
+          <div><h3 style="font-size:1rem">Pregnancy Progress</h3><p style="font-size:.8rem;color:var(--text-soft)" id="trimLabel">—</p></div>
+        </div>
+        <div class="preg-bar-bg"><div class="preg-bar-fill" id="pregBar" style="width:0%"></div></div>
+        <div class="preg-labels"><span>Week 1</span><span>Week 14</span><span>Week 28</span><span>Week 40 🎉</span></div>
+        <div style="margin-top:1rem;display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-soft)">
+          <span>Due Date: <strong id="dueDisplay" style="color:var(--brand-dark)">—</strong></span>
+          <a href="/embrio/patient/pregnancy.html" style="color:var(--brand);font-weight:600;font-size:.82rem">Full tracker →</a>
+        </div>
+      </div>
+
+      <div class="baby-card fu d2">
+        <div class="card-header" style="border:none;padding:0;margin-bottom:1rem">
+          <div class="card-icon ci-brand">👶</div>
+          <div><h3 style="font-size:1rem">Baby This Week</h3><p style="font-size:.8rem;color:var(--text-soft)">Development update</p></div>
+        </div>
+        <span class="baby-emoji" id="babyEmoji">🌱</span>
+        <p style="font-size:.9rem;font-weight:700;color:var(--brand-dark);margin-bottom:.3rem" id="babySize">—</p>
+        <p style="font-size:.82rem;color:var(--text-mid);line-height:1.55" id="babyDev">Loading...</p>
+        <p style="font-size:.78rem;color:var(--brand);margin-top:.5rem;font-weight:600" id="babyTip">—</p>
+      </div>
+    </div>
+
+    <!-- Latest vitals + Appointment -->
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+      <div class="card fu d2">
+        <div class="card-header">
+          <div class="card-icon ci-brand">🩺</div>
+          <div><h3 style="font-size:1rem">Latest Vitals</h3><p style="font-size:.8rem;color:var(--text-soft)" id="vitalDate">Recorded by your doctor</p></div>
+        </div>
+        <div class="vitals-grid" id="vitalsGrid">
+          <div class="vital-card"><div class="vital-icon">🩺</div><div class="vital-val" id="vBP">—</div><div class="vital-unit">mmHg</div><div class="vital-lbl">Blood Pressure</div></div>
+          <div class="vital-card"><div class="vital-icon">⚖️</div><div class="vital-val" id="vWt">—</div><div class="vital-unit">kg</div><div class="vital-lbl">Weight</div></div>
+          <div class="vital-card"><div class="vital-icon">🍬</div><div class="vital-val" id="vSug">—</div><div class="vital-unit">mg/dL</div><div class="vital-lbl">Sugar</div></div>
+          <div class="vital-card"><div class="vital-icon">🌡️</div><div class="vital-val" id="vTemp">—</div><div class="vital-unit">°C</div><div class="vital-lbl">Temperature</div></div>
+        </div>
+        <p style="margin-top:.75rem;font-size:.78rem;color:var(--text-soft)">Vitals are recorded by your doctor. <a href="/embrio/patient/records.html" style="color:var(--brand)">View full history →</a></p>
+      </div>
+
+      <div class="card fu d3">
+        <div class="card-header">
+          <div class="card-icon ci-brand">📅</div>
+          <div><h3 style="font-size:1rem">Next Appointment</h3></div>
+        </div>
+        <div id="nextApptBox" style="font-size:.9rem;line-height:1.8;color:var(--text-mid)">Loading...</div>
+        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem">
+          <a href="/embrio/patient/appointments.html" class="btn btn-primary btn-sm btn-block">+ Book Appointment</a>
+          <a href="/embrio/patient/appointments.html" class="btn btn-outline btn-sm btn-block">View All →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card fu d3">
+      <div class="card-header">
+        <div class="card-icon ci-sand">⚡</div>
+        <h3 style="font-size:1rem">Quick Actions</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem">
+        <a href="/embrio/patient/records.html"     class="btn btn-ghost">📊 Health Records</a>
+        <a href="/embrio/patient/pregnancy.html"   class="btn btn-ghost">🤰 Pregnancy Info</a>
+        <a href="/embrio/patient/appointments.html"class="btn btn-ghost">📅 Book Appointment</a>
+        <a href="/embrio/patient/profile.html"     class="btn btn-ghost">👤 Edit Profile</a>
+        <a href="/embrio/patient/emergency.html"   class="btn btn-ghost">🚨 Emergency</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile nav -->
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="/embrio/patient/dashboard.html"   class="active"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/patient/records.html">           <span class="mn-icon">📊</span>Records</a>
+    <a href="/embrio/patient/pregnancy.html">         <span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="/embrio/patient/appointments.html">      <span class="mn-icon">📅</span>Appts</a>
+    <a href="/embrio/patient/emergency.html">         <span class="mn-icon">🚨</span>SOS</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+async function loadDashboard() {
+  const data = await api('patient.cgi', { action: 'dashboard' });
+  if (!data || !data.ok) { window.location.href='/embrio/shared/login.html'; return; }
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcomeMsg').textContent = `${greet}, ${data.name}! 🌸`;
+
+  // Stats
+  document.getElementById('statWeek').textContent = data.pregnancy_week || '0';
+  document.getElementById('statDue').textContent  = data.due_date || 'Not set';
+  document.getElementById('statDoc').textContent  = data.doctor || 'Not assigned';
+  document.getElementById('statBG').textContent   = data.blood_group || '—';
+
+  // Pregnancy bar
+  const pw = data.pregnancy_week || 0;
+  document.getElementById('pregBar').style.width = Math.min((pw/40)*100, 100) + '%';
+  document.getElementById('trimLabel').textContent = trimesterLabel(pw);
+  document.getElementById('dueDisplay').textContent = data.due_date || 'Not set';
+
+  // Baby info
+  if (data.baby) {
+    document.getElementById('babyEmoji').textContent = data.baby.emoji || '🌱';
+    document.getElementById('babySize').textContent  = data.baby.size  || '—';
+    document.getElementById('babyDev').textContent   = data.baby.dev   || '';
+    document.getElementById('babyTip').textContent   = '💡 ' + (data.baby.tip || '');
+  }
+
+  // Vitals
+  if (data.vitals) {
+    document.getElementById('vBP').textContent   = data.vitals.bp     || '—';
+    document.getElementById('vWt').textContent   = data.vitals.weight  || '—';
+    document.getElementById('vSug').textContent  = data.vitals.sugar   || '—';
+    document.getElementById('vTemp').textContent = data.vitals.temp    || '—';
+    document.getElementById('vitalDate').textContent = 'Last recorded: ' + (data.vitals.date || '—');
+  }
+
+  // Next appointment
+  const apptEl = document.getElementById('nextApptBox');
+  if (data.next_appt) {
+    apptEl.innerHTML = `<strong style="color:var(--text)">${data.doctor}</strong><br>📅 ${data.next_appt.date}<br>🕐 ${data.next_appt.time}<br>${badge(data.next_appt.status)}`;
+  } else {
+    apptEl.innerHTML = '<em style="color:var(--text-soft)">No upcoming appointments</em>';
+  }
+
+  // Alerts
+  if (data.alerts && data.alerts.length) {
+    document.getElementById('alertsBox').innerHTML = data.alerts.map(a =>
+      `<div class="alert alert-${a.type==='critical'?'error':a.type==='warning'?'warning':'info'}" style="margin-bottom:.5rem">${alertIcon(a.type)} ${a.msg}</div>`
+    ).join('');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embrio — Maternal Health System</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.services-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1.25rem; }
+.svc-card { background:var(--warm-white); border-radius:var(--radius); padding:1.75rem; border:1px solid var(--border-soft); text-align:center; transition:var(--tr); }
+.svc-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); border-color:var(--brand-light); }
+.svc-icon { width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--brand-light),var(--brand-pale));display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem; }
+.svc-card h3 { font-size:1rem; margin-bottom:.4rem; }
+.svc-card p  { font-size:.85rem; color:var(--text-soft); line-height:1.6; }
+.steps-grid  { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2rem; }
+.step { text-align:center; }
+.step-num { width:48px;height:48px;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;margin:0 auto .9rem;box-shadow:0 4px 16px rgba(196,82,106,.32); }
+.doctors-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.25rem; }
+.doc-card { background:var(--warm-white); border-radius:var(--radius); overflow:hidden; border:1px solid var(--border-soft); box-shadow:var(--shadow-sm); transition:var(--tr); }
+.doc-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.doc-top { background:linear-gradient(135deg,var(--brand-pale),var(--brand-light)); padding:1.75rem; text-align:center; }
+.doc-avatar { width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-dark));display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;margin:0 auto .9rem;box-shadow:0 4px 16px rgba(196,82,106,.3); }
+.doc-body { padding:1.2rem; }
+.doc-row  { display:flex;align-items:center;gap:.5rem;font-size:.83rem;color:var(--text-soft);margin-bottom:.4rem; }
+.emg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; }
+.section  { padding:5rem 0; }
+.section-badge { display:inline-block;background:var(--brand-light);color:var(--brand-dark);font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .85rem;border-radius:50px;margin-bottom:.75rem; }
+.section-title { text-align:center; margin-bottom:3rem; }
+.section-title h2 { margin-bottom:.4rem; }
+.section-title p  { color:var(--text-soft); font-size:1rem; max-width:520px; margin-inline:auto; }
+.cta-band { background:linear-gradient(135deg,var(--brand-deeper),var(--brand-dark),var(--brand)); padding:4.5rem 0; text-align:center; color:#fff; }
+.cta-band h2 { color:#fff; margin-bottom:.5rem; }
+.cta-band p  { color:rgba(255,255,255,.8); margin-bottom:2rem; font-size:1rem; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="nav-public">
+  <div class="container">
+    <div class="inner">
+      <div class="nav-logo-pub">
+        <img src="../assets/logo2.png" alt="Embrio">
+        <span>Embrio</span>
+      </div>
+      <ul class="nav-links-pub">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#doctors">Doctors</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#emergency">Emergency</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="/embrio/shared/login.html"            class="btn btn-outline btn-sm">Login</a>
+        <a href="/embrio/patient/register.html" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge fu">🌸 Trusted Maternal Care</div>
+      <h1 class="hero-title fu d1">Your <em>Pregnancy Journey</em>,<br>Guided by Experts</h1>
+      <p class="hero-sub fu d2">Embrio connects expecting mothers with specialist doctors for seamless health monitoring, appointment booking, and real-time pregnancy insights — all in one secure platform.</p>
+      <div class="hero-cta fu d3">
+        <a href="/embrio/patient/register.html" class="btn btn-primary btn-xl">Get Started →</a>
+        <a href="#how" class="btn btn-outline btn-xl">Learn More</a>
+      </div>
+      <div class="hero-stats fu d4">
+        <div class="hero-stat">
+          <div class="hero-stat-val">500+</div>
+          <div class="hero-stat-lbl">Mothers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">15+</div>
+          <div class="hero-stat-lbl">Specialists</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">24/7</div>
+          <div class="hero-stat-lbl">Alert System</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- SVG illustration -->
+  <div class="hero-visual">
+    <svg viewBox="0 0 380 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="190" cy="195" r="170" fill="rgba(196,82,106,.07)" stroke="rgba(196,82,106,.2)" stroke-width="1.5"/>
+      <circle cx="190" cy="195" r="130" fill="rgba(158,58,82,.05)" stroke="rgba(158,58,82,.12)" stroke-width="1"/>
+      <ellipse cx="190" cy="150" rx="36" ry="40" fill="rgba(196,82,106,.3)"/>
+      <circle cx="190" cy="105" r="26" fill="rgba(196,82,106,.4)"/>
+      <ellipse cx="190" cy="232" rx="58" ry="66" fill="rgba(196,82,106,.2)"/>
+      <circle cx="190" cy="238" r="20" fill="rgba(253,243,245,.9)" stroke="rgba(196,82,106,.35)" stroke-width="1.5"/>
+      <circle cx="190" cy="236" r="10" fill="rgba(196,82,106,.3)"/>
+      <path d="M175 316 Q190 304 205 316 Q214 306 214 297 Q214 285 205 282 Q198 280 190 287 Q182 280 175 282 Q166 285 166 297 Q166 306 175 316Z" fill="rgba(158,58,82,.65)"/>
+      <circle cx="78"  cy="135" r="7"  fill="rgba(196,82,106,.25)"/>
+      <circle cx="302" cy="170" r="5"  fill="rgba(196,82,106,.2)"/>
+      <circle cx="85"  cy="285" r="4"  fill="rgba(158,58,82,.2)"/>
+      <circle cx="300" cy="285" r="8"  fill="rgba(196,82,106,.2)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="section" id="services" style="background:var(--sand)">
+  <div class="container">
+    <div class="section-title">
+      <span class="section-badge">What We Offer</span>
+      <h2>Everything for a Healthy Pregnancy</h2>
+      <p>Comprehensive tools designed around the needs of expecting mothers and their care team</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card fu">
+        <div class="svc-icon">🩺</div>
+        <h3>Health Monitoring</h3>
+        <p>Your doctor tracks blood pressure, weight, sugar and temperature at every visit with smart alert generation.</p>
+      </div>
+      <div class="svc-card fu d1">
+        <div class="svc-icon">🤰</div>
+        <h3>Pregnancy Tracker</h3>
+        <p>Week-by-week pregnancy progress with trimester guidance, due date prediction and baby growth information.</p>
+      </div>
+      <div class="svc-card fu d2">
+        <div class="svc-icon">👶</div>
+        <h3>Baby Growth Info</h3>
+        <p>Interactive weekly baby development stages — size comparisons, milestones and maternal care tips.</p>
+      </div>
+      <div class="svc-card fu d3">
+        <div class="svc-icon">📅</div>
+        <h3>Appointment Booking</h3>
+        <p>Book consultations with your assigned doctor, choose time slots and get instant confirmation.</p>
+      </div>
+      <div class="svc-card fu">
+        <div class="svc-icon">🚨</div>
+        <h3>Health Alerts</h3>
+        <p>Automatic critical alerts sent to both patient and doctor when vitals exceed safe thresholds.</p>
+      </div>
+      <div class="svc-card fu d1">
+        <div class="svc-icon">📄</div>
+        <h3>Health Reports</h3>
+        <p>Download and print your complete health history as a formatted PDF for easy sharing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-title">
+      <span class="section-badge">Getting Started</span>
+      <h2>How Embrio Works</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step fu">
+        <div class="step-num">1</div>
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Register</h3>
+        <p style="font-size:.88rem;color:var(--text-soft)">Create your patient profile with personal details. Admin assigns a specialist doctor to you.</p>
+      </div>
+      <div class="step fu d1">
+        <div class="step-num">2</div>
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Book Appointment</h3>
+        <p style="font-size:.88rem;color:var(--text-soft)">Schedule a visit with your assigned doctor at a convenient time.</p>
+      </div>
+      <div class="step fu d2">
+        <div class="step-num">3</div>
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Doctor Records Vitals</h3>
+        <p style="font-size:.88rem;color:var(--text-soft)">Your doctor enters health parameters and medical notes after every visit.</p>
+      </div>
+      <div class="step fu d3">
+        <div class="step-num">4</div>
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Track & Receive Alerts</h3>
+        <p style="font-size:.88rem;color:var(--text-soft)">View health graphs, pregnancy progress, and receive alerts if anything is abnormal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Doctors -->
+<section class="section" id="doctors" style="background:var(--sand)">
+  <div class="container">
+    <div class="section-title">
+      <span class="section-badge">Our Team</span>
+      <h2>Specialist Doctors</h2>
+      <p>Board-certified OB/GYN and maternal-fetal medicine specialists</p>
+    </div>
+    <div class="doctors-grid">
+      <div class="doc-card fu">
+        <div class="doc-top">
+          <div class="doc-avatar">👩‍⚕️</div>
+          <h3 style="font-size:1rem;color:var(--brand-dark)">Dr. Swetha S</h3>
+          <p style="font-size:.8rem;color:var(--text-soft)">Obstetrics & Gynecology</p>
+        </div>
+        <div class="doc-body">
+          <div class="doc-row">🎓 MBBS, MD (OBG)</div>
+          <div class="doc-row">🕐 Mon–Fri 9AM–5PM</div>
+          <div class="doc-row">📞 9800001111</div>
+        </div>
+      </div>
+      <div class="doc-card fu d1">
+        <div class="doc-top">
+          <div class="doc-avatar">👩‍⚕️</div>
+          <h3 style="font-size:1rem;color:var(--brand-dark)">Dr. Sowmya V</h3>
+          <p style="font-size:.8rem;color:var(--text-soft)">Maternal-Fetal Medicine</p>
+        </div>
+        <div class="doc-body">
+          <div class="doc-row">🎓 MBBS, DGO, DNB</div>
+          <div class="doc-row">🕐 Tue–Sat 10AM–6PM</div>
+          <div class="doc-row">📞 9800002222</div>
+        </div>
+      </div>
+      <div class="doc-card fu d2">
+        <div class="doc-top">
+          <div class="doc-avatar">👩‍⚕️</div>
+          <h3 style="font-size:1rem;color:var(--brand-dark)">Dr. Theertha KB</h3>
+          <p style="font-size:.8rem;color:var(--text-soft)">High-Risk Pregnancy</p>
+        </div>
+        <div class="doc-body">
+          <div class="doc-row">🎓 MBBS, MS (OBG)</div>
+          <div class="doc-row">🕐 Mon–Wed 8AM–4PM</div>
+          <div class="doc-row">📞 9800003333</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency -->
+<section class="section" id="emergency">
+  <div class="container">
+    <div class="section-title">
+      <span class="section-badge">Emergency</span>
+      <h2>Emergency Contacts</h2>
+      <p>In case of emergency, call immediately. Do not delay.</p>
+    </div>
+    <div class="emg-grid">
+      <div class="emg-num-card" onclick="window.open('tel:108')">
+        <div style="font-size:1.5rem;margin-bottom:.3rem">🚑</div>
+        <div class="emg-big-num">108</div>
+        <div class="emg-label">Ambulance — National</div>
+      </div>
+      <div class="emg-num-card" onclick="window.open('tel:102')">
+        <div style="font-size:1.5rem;margin-bottom:.3rem">🤰</div>
+        <div class="emg-big-num">102</div>
+        <div class="emg-label">Pregnancy Helpline</div>
+      </div>
+      <div class="emg-num-card" onclick="window.open('tel:104')">
+        <div style="font-size:1.5rem;margin-bottom:.3rem">🏥</div>
+        <div class="emg-big-num">104</div>
+        <div class="emg-label">Health Helpline</div>
+      </div>
+      <div class="emg-num-card" onclick="window.open('tel:100')">
+        <div style="font-size:1.5rem;margin-bottom:.3rem">👮</div>
+        <div class="emg-big-num">100</div>
+        <div class="emg-label">Police Emergency</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div class="container">
+    <h2>Start Your Journey with Embrio</h2>
+    <p>Join hundreds of expecting mothers receiving expert care through our platform</p>
+    <a href="/embrio/patient/register.html" class="btn btn-lg" style="background:#fff;color:var(--brand-dark);font-weight:700">Create Your Account →</a>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name"><img src="../assets/logo2.png" alt="Embrio"> Embrio</div>
+        <p style="font-size:.85rem;max-width:240px;line-height:1.6">Empowering every expecting mother with expert care, smart monitoring, and compassionate support.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="/embrio/shared/login.html">Login</a>
+        <a href="/embrio/patient/register.html">Register</a>
+        <a href="#services">Services</a>
+        <a href="#emergency">Emergency</a>
+      </div>
+      <div>
+        <h4>Portals</h4>
+        <a href="/embrio/patient/dashboard.html">Patient Portal</a>
+        <a href="/embrio/doctor/dashboard.html">Doctor Portal</a>
+        <a href="/embrio/admin/dashboard.html">Admin Portal</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <span style="font-size:.86rem;color:rgba(255,255,255,.55);display:block;margin-bottom:.3rem">📞 108 (Emergency)</span>
+        <span style="font-size:.86rem;color:rgba(255,255,255,.55);display:block;margin-bottom:.3rem">📧 help@embrio.in</span>
+        <span style="font-size:.86rem;color:rgba(255,255,255,.55);display:block">🏥 Single Hospital System</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Embrio Maternal Health System. Built with C++ CGI & MySQL.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/shared.js"></script>
+</body>
+</html>

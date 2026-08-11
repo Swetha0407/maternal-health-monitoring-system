@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Brand panel -->
+    <div class="auth-brand">
+      <div>
+        <div class="auth-brand-logo">
+          <img src="../assets/logo2.png" alt="Embrio Logo">
+          <span class="auth-brand-name">Embrio</span>
+        </div>
+        <p class="auth-brand-tagline">
+          A complete maternal health management system supporting mothers, doctors, and administrators.
+        </p>
+      </div>
+      <div class="auth-brand-features">
+        <div class="auth-brand-feat"><span>🤰</span><span>Pregnancy tracking & baby growth info</span></div>
+        <div class="auth-brand-feat"><span>🩺</span><span>Doctor-managed health monitoring</span></div>
+        <div class="auth-brand-feat"><span>📅</span><span>Smart appointment booking</span></div>
+        <div class="auth-brand-feat"><span>🚨</span><span>Real-time health alerts</span></div>
+        <div class="auth-brand-feat"><span>📄</span><span>Downloadable health reports</span></div>
+      </div>
+      <div style="color:rgba(255,255,255,.4);font-size:.75rem">
+        © 2025 Embrio Maternal Health System
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="auth-form-side">
+      <h2>Welcome Back</h2>
+      <p class="sub">Select your role and sign in to continue</p>
+
+      <!-- Role tabs -->
+      <div class="role-tabs" id="roleTabs">
+        <button class="role-tab active" data-role="patient"  onclick="setRole('patient',this)"> 🤰 Patient</button>
+        <button class="role-tab"        data-role="doctor"   onclick="setRole('doctor',this)">  👩‍⚕️ Doctor</button>
+        <button class="role-tab"        data-role="admin"    onclick="setRole('admin',this)">   🔧 Admin</button>
+      </div>
+
+      <div id="formAlert"></div>
+
+      <form id="loginForm">
+        <input type="hidden" id="roleInput" name="role" value="patient">
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="email" required>
+          <div class="form-error">Please enter a valid email</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position:relative">
+            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:2.8rem">
+            <button type="button" onclick="togglePw()" style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text-soft)">👁</button>
+          </div>
+          <div class="form-error">Password is required</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2" id="loginBtn">
+          Sign In →
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:1.5rem;font-size:.88rem;color:var(--text-soft)">
+        New patient? <a href="/embrio/paitent/register.html" style="color:var(--brand);font-weight:600">Create an account</a>
+      </div>
+
+      <!-- Role-specific hint -->
+      <div id="roleHint" style="margin-top:1.25rem;background:var(--brand-pale);border-radius:var(--radius-sm);padding:.9rem 1rem;font-size:.82rem;color:var(--text-mid);border:1px solid var(--border-soft)">
+        🤰 <strong>Patients</strong> can self-register and login to view their health records, pregnancy progress, and appointments.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/shared.js"></script>
+<script>
+const hints = {
+  patient: '🤰 <strong>Patients</strong> can self-register and login to view their health records, pregnancy progress, and appointments.',
+  doctor:  '👩‍⚕️ <strong>Doctors</strong> are registered by admin. Login to view and manage your assigned patients\' health data.',
+  admin:   '🔧 <strong>Admin</strong> manages doctor accounts, patient assignments, and oversees the entire system.'
+};
+
+function setRole(role, btn) {
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('roleInput').value = role;
+  document.getElementById('roleHint').innerHTML = hints[role];
+}
+
+function togglePw() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const role     = document.getElementById('roleInput').value;
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const alertEl  = document.getElementById('formAlert');
+  alertEl.innerHTML = '';
+
+  if (!email || !password) { toast('Please fill all fields', 'warning'); return; }
+
+  const result = await api('auth.cgi', { action: 'login', email, password, role });
+  if (!result) return;
+
+  if (result.ok) {
+    saveSession(result);
+    toast(`Welcome back, ${result.name}!`, 'success');
+    // Redirect based on role
+    const paths = {
+      patient: '/embrio/patient/dashboard.html',
+      doctor:  '/embrio/doctor/dashboard.html',
+      admin:   '/embrio/admin/dashboard.html'
+    };
+    setTimeout(() => { window.location.href = paths[result.role]; }, 900);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result.message}</div>`;
+  }
+});
+</script>
+</body>
+</html>

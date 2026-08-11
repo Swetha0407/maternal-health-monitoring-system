@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.alert-banner { background:linear-gradient(135deg,#fff3cd,#ffeaa7); border:1px solid #f9c74f; border-radius:var(--radius-sm); padding:1rem 1.25rem; display:flex; align-items:center; gap:.75rem; font-size:.9rem; font-weight:500; color:#856404; margin-bottom:1.5rem; }
+</style>
+</head>
+<body class="admin-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Admin Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="/embrio/admin/dashboard.html" class="active"><span class="ni">🏠</span> Dashboard</a>
+      <div class="sidebar-section">Management</div>
+      <a href="/embrio/admin/patients.html">    <span class="ni">👥</span> Patients</a>
+      <a href="/embrio/admin/doctors.html">     <span class="ni">👩‍⚕️</span> Doctors</a>
+      <a href="/embrio/admin/assignments.html"> <span class="ni">🔗</span> Assignments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <h2>🏥 System Overview</h2>
+        <p>Embrio Maternal Health Management — Admin Control Panel</p>
+      </div>
+      <a href="/embrio/admin/assignments.html" class="btn btn-accent btn-sm">🔗 Assign Doctors</a>
+    </div>
+
+    <!-- Unassigned patients warning -->
+    <div class="alert-banner" id="unassignedBanner" style="display:none">
+      ⚠️ <div><strong id="unassignedCount">0</strong> patient(s) have no doctor assigned yet. <a href="/embrio/admin/assignments.html" style="color:#856404;font-weight:700;text-decoration:underline">Assign now →</a></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid fu">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-val" id="statPat">—</div>
+        <div class="stat-lbl">Total Patients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👩‍⚕️</div>
+        <div class="stat-val" id="statDoc">—</div>
+        <div class="stat-lbl">Doctors</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val" id="statAppt">—</div>
+        <div class="stat-lbl">Total Appointments</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val" id="statToday">—</div>
+        <div class="stat-lbl">Today's Appointments</div>
+      </div>
+      <div class="stat-card accent-card">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-val" id="statUnassigned">—</div>
+        <div class="stat-lbl">Unassigned Patients</div>
+      </div>
+    </div>
+
+    <!-- Recent patients -->
+    <div class="card fu d1 mb-2">
+      <div class="card-header">
+        <div class="card-icon ci-accent">👥</div>
+        <div><h3 style="font-size:1rem">Recently Registered Patients</h3><p style="font-size:.8rem;color:var(--text-soft)">Last 8 registrations</p></div>
+        <a href="/embrio/admin/patients.html" style="margin-left:auto;font-size:.82rem;color:var(--accent);font-weight:600">View all →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Age</th><th>Week</th><th>Assigned Doctor</th><th>Action</th></tr></thead>
+          <tbody id="recentTbody"><tr><td colspan="5" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="card fu d2">
+      <div class="card-header"><div class="card-icon ci-sand">⚡</div><h3 style="font-size:1rem">Quick Actions</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem">
+        <a href="/embrio/admin/patients.html"    class="btn btn-accent">👥 All Patients</a>
+        <a href="/embrio/admin/doctors.html"     class="btn" style="background:var(--accent-light);color:var(--accent-dark);border:none">👩‍⚕️ Manage Doctors</a>
+        <a href="/embrio/admin/assignments.html" class="btn" style="background:var(--accent-light);color:var(--accent-dark);border:none">🔗 Assign Doctors</a>
+        <a href="/embrio/admin/doctors.html#add" class="btn" style="background:var(--accent-light);color:var(--accent-dark);border:none">➕ Add Doctor</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(4,1fr)">
+    <a href="/embrio/admin/dashboard.html" class="active"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/admin/patients.html"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/admin/doctors.html"><span class="mn-icon">👩‍⚕️</span>Doctors</a>
+    <a href="/embrio/admin/assignments.html"><span class="mn-icon">🔗</span>Assign</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+async function loadAdminDash() {
+  const data = await api('admin.cgi', { action:'dashboard' });
+  if (!data || !data.ok) { window.location.href='/embrio/shared/login.html'; return; }
+
+  document.getElementById('statPat').textContent       = data.total_patients;
+  document.getElementById('statDoc').textContent       = data.total_doctors;
+  document.getElementById('statAppt').textContent      = data.total_appointments;
+  document.getElementById('statToday').textContent     = data.today_appts;
+  document.getElementById('statUnassigned').textContent= data.unassigned;
+
+  if (data.unassigned > 0) {
+    document.getElementById('unassignedBanner').style.display = 'flex';
+    document.getElementById('unassignedCount').textContent    = data.unassigned;
+  }
+
+  const tbody = document.getElementById('recentTbody');
+  if (data.recent && data.recent.length) {
+    tbody.innerHTML = data.recent.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.age}</td>
+        <td>${p.week} wks</td>
+        <td>${p.doctor === 'Unassigned'
+          ? '<span class="badge b-warning">⚠️ Unassigned</span>'
+          : `<span class="badge b-confirmed">✓ ${p.doctor}</span>`}</td>
+        <td><a href="/embrio/admin/assignments.html?pid=${p.id}" class="btn btn-accent btn-sm">Assign</a></td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-soft);padding:2rem">No patients registered yet.</td></tr>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadAdminDash);
+</script>
+</body>
+</html>

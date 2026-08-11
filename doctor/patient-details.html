@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Detail — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.patient-header-card { background:linear-gradient(135deg,var(--brand-deeper),var(--brand-dark),var(--brand)); border-radius:var(--radius); padding:2rem; color:#fff; margin-bottom:1.5rem; }
+.patient-header-card h2 { color:#fff; margin-bottom:.25rem; }
+.ph-chip { background:rgba(255,255,255,.18); border-radius:50px; padding:.25rem .8rem; font-size:.78rem; font-weight:600; display:inline-block; margin:.15rem; }
+.info-row { display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:1rem; }
+.info-row-item { text-align:center; }
+.info-row-item .val { font-size:1.5rem; font-weight:700; font-family:'Playfair Display',serif; color:#fff; }
+.info-row-item .lbl { font-size:.7rem; opacity:.72; text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html"><span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html"><span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+ <main class="dash-main" id="patientDetailPage">
+    <div class="page-header">
+      <div>
+        <a href="/embrio/doctor/patients.html" style="font-size:.85rem;color:var(--accent);font-weight:600">← Back to Patients</a>
+        <h2 id="pageTitle" style="margin-top:.3rem">Patient Details</h2>
+      </div>
+      <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+        <a href="#" id="vitalBtn" class="btn btn-accent btn-sm">+ Add Vitals</a>
+        <!-- FIX: noteBtn now toggles the inline note form instead of navigating away -->
+        <button class="btn btn-sm" id="noteBtn" style="background:var(--accent-light);color:var(--accent-dark);border:none" onclick="switchTab('notes', document.querySelectorAll('.tab-btn')[1]); document.getElementById('addNoteForm').classList.remove('hidden');">+ Add Note</button>
+        <button class="btn btn-sm btn-outline" onclick="downloadPat()">⬇️ Report</button>
+      </div>
+    </div>
+
+    <!-- Patient header -->
+    <div class="patient-header-card fu" id="patHeader">
+      <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap">
+        <div style="width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0">🤰</div>
+        <div>
+          <h2 id="patName">Loading...</h2>
+          <div id="patChips"></div>
+        </div>
+      </div>
+      <div class="info-row" id="patStats"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('vitals',this)">🩺 Vitals &amp; Charts</button>
+      <button class="tab-btn" onclick="switchTab('notes',this)">📝 Medical Notes</button>
+      <button class="tab-btn" onclick="switchTab('info',this)">👤 Patient Info</button>
+    </div>
+
+    <!-- Vitals tab -->
+    <div id="tabVitals">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+        <div class="card fu">
+          <div class="card-header"><div class="card-icon ci-accent">📈</div><div><h3 style="font-size:1rem">BP Trend</h3></div></div>
+          <div class="chart-box"><canvas id="bpChart"></canvas></div>
+        </div>
+        <div class="card fu d1">
+          <div class="card-header"><div class="card-icon ci-sand">⚖️</div><div><h3 style="font-size:1rem">Weight &amp; Sugar</h3></div></div>
+          <div class="chart-box"><canvas id="wtChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card fu d2">
+        <div class="card-header"><div class="card-icon ci-accent">📋</div><div><h3 style="font-size:1rem">Vitals History</h3><p style="font-size:.8rem;color:var(--text-soft)">Last 10 readings</p></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>BP</th><th>Weight</th><th>Sugar</th><th>Temp</th><th>Symptoms</th><th>Status</th></tr></thead>
+          <tbody id="vitalsTbody"><tr><td colspan="7" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes tab -->
+    <div id="tabNotes" class="hidden">
+      <div class="card fu">
+        <div class="card-header">
+          <div class="card-icon ci-accent">📝</div>
+          <div><h3 style="font-size:1rem">Medical Notes</h3><p style="font-size:.8rem;color:var(--text-soft)">Notes visible to patient and doctor</p></div>
+          <!-- FIX: toggle button uses onclick directly, no nested form issues -->
+          <button class="btn btn-accent btn-sm" style="margin-left:auto" onclick="document.getElementById('addNoteForm').classList.toggle('hidden')">+ Add Note</button>
+        </div>
+
+        <!-- Add note form -->
+        <div id="addNoteForm" class="hidden" style="background:var(--accent-light);border-radius:var(--radius-sm);padding:1.25rem;margin-bottom:1.25rem">
+          <div class="form-group"><label>Note Title</label><input type="text" id="noteTitle" placeholder="e.g. Visit Summary, Prescription, Advice"></div>
+          <div class="form-group"><label>Note *</label><textarea id="noteText" placeholder="Enter medical notes, observations, prescriptions..." style="min-height:100px"></textarea></div>
+          <div style="display:flex;gap:.65rem">
+            <button class="btn btn-accent btn-sm" onclick="addNote()">Save Note</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('addNoteForm').classList.add('hidden')">Cancel</button>
+          </div>
+        </div>
+
+        <!-- FIX: default state shows empty message, not "Loading..." -->
+        <div id="notesList"><p style="color:var(--text-soft)">No notes yet.</p></div>
+      </div>
+    </div>
+
+    <!-- Info tab -->
+    <div id="tabInfo" class="hidden">
+      <div class="card fu">
+        <div class="card-header"><div class="card-icon ci-accent">👤</div><h3 style="font-size:1rem">Patient Information</h3></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem" id="patInfoGrid"></div>
+        <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border-soft)">
+          <h3 style="font-size:1rem;margin-bottom:.75rem">Baby Growth (Current Week)</h3>
+          <div class="baby-card" id="babyCard"><p style="color:var(--text-soft)">Loading...</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html" class="active"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const patId  = params.get('id');
+let patData  = null;
+
+// FIX: switchTab now safely handles notes tab — no more blank tab issue
+function switchTab(tab, btn) {
+  ['Vitals','Notes','Info'].forEach(t => {
+    const el = document.getElementById('tab' + t);
+    if (el) el.classList.toggle('hidden', t.toLowerCase() !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  // FIX: always render notes when switching to notes tab,
+  // whether patData is loaded or not
+  if (tab === 'notes') renderNotes();
+}
+
+function statusBadge(bps, bpd, sug, temp) {
+  if (bps>160||bpd>110||sug>200||temp>38.5) return '<span class="badge b-critical">🚨 Critical</span>';
+  if (bps>140||bpd>90 ||sug>140||temp>37.5) return '<span class="badge b-warning">⚠️ Watch</span>';
+  return '<span class="badge b-confirmed">✓ Normal</span>';
+}
+
+// FIX: renamed from loadNotes() to renderNotes() — purely renders from patData,
+// no async confusion. Called every time notes tab is opened.
+function renderNotes() {
+  const notesList = document.getElementById('notesList');
+
+  // patData not yet loaded
+  if (!patData) {
+    notesList.innerHTML = '<p style="color:var(--text-soft)">Loading notes...</p>';
+    return;
+  }
+
+  // patData loaded but no notes key or empty array
+  if (!patData.notes || patData.notes.length === 0) {
+    notesList.innerHTML = '<p style="color:var(--text-soft)">No medical notes for this patient yet.</p>';
+    return;
+  }
+
+  // Render notes
+  notesList.innerHTML = patData.notes.map(n => `
+    <div style="background:var(--accent-light);border-radius:var(--radius-sm);padding:1.1rem;margin-bottom:.75rem;border-left:3px solid var(--accent)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.4rem;flex-wrap:wrap;gap:.3rem">
+        <strong style="font-size:.9rem">${n.title || 'Medical Note'}</strong>
+        <span style="font-size:.75rem;color:var(--text-soft)">${n.date}</span>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6;white-space:pre-wrap">${n.text}</p>
+    </div>`).join('');
+}
+
+async function loadPatient() {
+  if (!patId) { window.location.href = 'patients.html'; return; }
+
+  const data = await api('doctor.cgi', { action: 'patient_detail', patient_id: patId });
+  if (!data || !data.ok) {
+    toast('Access denied or patient not found', 'error');
+    window.location.href = 'patients.html';
+    return;
+  }
+  patData = data;
+
+  // FIX: ensure patData.notes is always an array, never undefined/null
+  if (!Array.isArray(patData.notes)) patData.notes = [];
+
+  document.getElementById('pageTitle').textContent = data.name;
+  document.getElementById('patName').textContent   = data.name;
+  document.title = `${data.name} — Embrio`;
+
+  // Set vitals nav link only (noteBtn now handled inline)
+  document.getElementById('vitalBtn').href = `/embrio/doctor/vitals.html?id=${patId}&name=${encodeURIComponent(data.name)}`;
+
+  // Chips
+  document.getElementById('patChips').innerHTML = [
+    data.blood_group && `<span class="ph-chip">🩸 ${data.blood_group}</span>`,
+    data.age         && `<span class="ph-chip">Age ${data.age}</span>`,
+    data.week        && `<span class="ph-chip">🤰 Week ${data.week}</span>`,
+    data.due_date    && `<span class="ph-chip">📅 Due ${data.due_date}</span>`,
+  ].filter(Boolean).join('');
+
+  // Stats row
+  document.getElementById('patStats').innerHTML = [
+    { val: data.week || 0,    lbl: 'Pregnancy Week' },
+    { val: data.due_date || '—', lbl: 'Due Date' },
+    { val: data.vitals?.length || 0, lbl: 'Vitals Recorded' },
+    { val: (data.vitals && data.vitals[0]) ? `${data.vitals[0].bp_s}/${data.vitals[0].bp_d}` : '—', lbl: 'Latest BP' },
+  ].map(s => `<div class="info-row-item"><div class="val">${s.val}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+
+  // Vitals table
+  const tbody = document.getElementById('vitalsTbody');
+  if (data.vitals && data.vitals.length) {
+    tbody.innerHTML = data.vitals.map(v =>
+      `<tr>
+        <td>${v.date}</td>
+        <td><strong>${v.bp_s}/${v.bp_d}</strong></td>
+        <td>${v.wt}</td>
+        <td>${v.sug}</td>
+        <td>${v.temp}</td>
+        <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.symp || '—'}</td>
+        <td>${statusBadge(v.bp_s, v.bp_d, v.sug, v.temp)}</td>
+      </tr>`).join('');
+
+    const rev = [...data.vitals].reverse();
+    const labels = rev.map(v => v.date.slice(5, 10));
+    makeLineChart('bpChart', labels, [
+      { label: 'Systolic',  data: rev.map(v => v.bp_s), borderColor: '#C4526A', backgroundColor: 'rgba(196,82,106,.1)', tension: .4, fill: true },
+      { label: 'Diastolic', data: rev.map(v => v.bp_d), borderColor: '#9E3A52', tension: .4 }
+    ]);
+    makeLineChart('wtChart', labels, [
+      { label: 'Weight', data: rev.map(v => v.wt),  borderColor: '#7B4EA6', backgroundColor: 'rgba(123,78,166,.1)', tension: .4, fill: true },
+      { label: 'Sugar',  data: rev.map(v => v.sug), borderColor: '#f39c12', tension: .4 }
+    ]);
+  } else {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-soft);padding:2rem">No vitals recorded yet. <a href="/embrio/doctor/vitals.html?id=${patId}&name=${encodeURIComponent(data.name)}" style="color:var(--accent)">Add vitals →</a></td></tr>`;
+  }
+
+  // Info grid
+  document.getElementById('patInfoGrid').innerHTML = [
+    ['👤 Name',      data.name],
+    ['📅 DOB',       data.dob],
+    ['🩸 Blood Group', data.blood_group || '—'],
+    ['📞 Phone',     data.phone || '—'],
+    ['🏠 Address',   data.address || '—'],
+    ['🚨 Emergency', data.emergency || '—'],
+    ['🤰 LMP Date',  data.lmp || '—'],
+    ['📅 Due Date',  data.due_date || '—'],
+  ].map(([l, v]) => `
+    <div style="background:var(--sand);border-radius:var(--radius-sm);padding:1rem">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft);margin-bottom:.25rem">${l}</div>
+      <div style="font-weight:600;font-size:.93rem">${v}</div>
+    </div>`).join('');
+
+  // Baby info
+  if (data.baby_info) {
+    document.getElementById('babyCard').innerHTML = `
+      <span style="font-size:2.5rem">${data.baby_info.emoji}</span>
+      <p style="font-weight:700;color:var(--brand-dark);margin:.4rem 0 .2rem">${data.baby_info.size}</p>
+      <p style="font-size:.88rem;color:var(--text-mid)">${data.baby_info.dev}</p>
+      <p style="font-size:.82rem;color:var(--brand);margin-top:.4rem;font-weight:600">💡 ${data.baby_info.tip}</p>`;
+  }
+
+  // FIX: if notes tab is already active when data loads, re-render immediately
+  if (!document.getElementById('tabNotes').classList.contains('hidden')) {
+    renderNotes();
+  }
+}
+
+async function addNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  const text  = document.getElementById('noteText').value.trim();
+  if (!text) { toast('Note text is required', 'warning'); return; }
+
+  const result = await api('doctor.cgi', { action: 'add_note', patient_id: patId, title, note_text: text });
+  if (result && result.ok) {
+    toast('Note saved successfully!', 'success');
+    document.getElementById('noteTitle').value = '';
+    document.getElementById('noteText').value  = '';
+    document.getElementById('addNoteForm').classList.add('hidden');
+    // FIX: reload patient data then re-render notes tab properly
+    await loadPatient();
+    renderNotes();
+  } else {
+    toast(result?.message || 'Failed to save note', 'error');
+  }
+}
+
+function downloadPat() {
+  if (!patData) return;
+  printReport(patData.name, patData.week, patData.blood_group, patData.vitals);
+}
+
+document.addEventListener('DOMContentLoaded', loadPatient);
+</script>
+<script src="../js/doctor.js"></script>
+</body>
+</html>

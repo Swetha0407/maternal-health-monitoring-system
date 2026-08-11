@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointments — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.booking-panel { background:linear-gradient(135deg,var(--brand-pale),#fff); border-radius:var(--radius); padding:2rem; border:1px solid var(--border-soft); margin-top:1.25rem; }
+.confirmed-banner { background:linear-gradient(135deg,var(--brand),var(--brand-dark)); color:#fff; border-radius:var(--radius); padding:2rem; text-align:center; }
+.confirmed-banner h3 { color:#fff; font-size:1.3rem; margin-bottom:.3rem; }
+</style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/patient/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/patient/records.html">  <span class="ni">📊</span> Health Records</a>
+      <a href="/embrio/patient/pregnancy.html"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="/embrio/patient/appointments.html" class="active"><span class="ni">📅</span> Appointments</a>
+      <a href="/embrio/patient/emergency.html"><span class="ni">🚨</span> Emergency</a>
+      <a href="/embrio/patient/profile.html"> <span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>📅 Appointments</h2><p>Book and manage your consultations</p></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('book',this)">📅 Book Appointment</button>
+      <button class="tab-btn" onclick="switchTab('history',this)">📋 My Appointments</button>
+    </div>
+
+    <!-- Book tab -->
+    <div id="tabBook">
+      <!-- Assigned doctor card -->
+      <div class="card fu mb-2" id="assignedDocCard">
+        <div class="card-header">
+          <div class="card-icon ci-brand">👩‍⚕️</div>
+          <div><h3 style="font-size:1rem">Your Assigned Doctor</h3><p style="font-size:.8rem;color:var(--text-soft)">You can only book with your assigned doctor</p></div>
+        </div>
+        <div id="docDisplay" style="color:var(--text-soft);font-size:.9rem">Loading doctor info...</div>
+      </div>
+
+      <!-- Booking form -->
+      <div class="booking-panel fu d1" id="bookingPanel">
+        <h3 style="font-size:1.1rem;margin-bottom:1.25rem">Choose Date & Time</h3>
+        <div id="bookAlert"></div>
+        <form id="bookForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Appointment Date *</label>
+              <input type="date" id="apptDate" name="appointment_date" min="">
+            </div>
+            <div class="form-group">
+              <label>Reason for Visit</label>
+              <input type="text" name="reason" placeholder="e.g. Regular check-up, BP monitoring...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Select Time Slot *</label>
+            <div class="slots" id="timeSlots"></div>
+            <input type="hidden" id="selectedTime" name="appointment_time">
+            <p style="font-size:.75rem;color:var(--text-soft);margin-top:.4rem">🕐 Each slot is 30 minutes. Select an available slot above.</p>
+          </div>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary">✅ Confirm Booking</button>
+            <button type="reset" class="btn btn-outline btn-sm" onclick="clearSlots()">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Success banner -->
+      <div class="confirmed-banner hidden fu mt-2" id="confirmBanner">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">✅</div>
+        <h3>Appointment Confirmed!</h3>
+        <p style="opacity:.88;margin:.3rem 0 1rem">Please arrive 15 minutes early. A reminder alert has been sent to you and your doctor.</p>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)" onclick="document.getElementById('confirmBanner').classList.add('hidden')">Close</button>
+      </div>
+    </div>
+
+    <!-- History tab -->
+    <div id="tabHistory" class="hidden">
+      <div class="card fu">
+        <div class="card-header">
+          <div class="card-icon ci-brand">📋</div>
+          <div><h3 style="font-size:1rem">Appointment History</h3><p style="font-size:.8rem;color:var(--text-soft)">All your scheduled and past visits</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="apptTbody"><tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="/embrio/patient/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/patient/records.html"><span class="mn-icon">📊</span>Records</a>
+    <a href="/embrio/patient/pregnancy.html"><span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="/embrio/patient/appointments.html" class="active"><span class="mn-icon">📅</span>Appts</a>
+    <a href="/embrio/patient/emergency.html"><span class="mn-icon">🚨</span>SOS</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+const TIME_SLOTS = ['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30'];
+
+function switchTab(tab, btn) {
+  document.getElementById('tabBook').classList.toggle('hidden', tab !== 'book');
+  document.getElementById('tabHistory').classList.toggle('hidden', tab !== 'history');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'history') loadHistory();
+}
+
+function renderSlots() {
+  document.getElementById('timeSlots').innerHTML = TIME_SLOTS.map(t =>
+    `<div class="slot" onclick="selectSlot(this,'${t}')">${t}</div>`
+  ).join('');
+}
+
+function selectSlot(el, time) {
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('selectedTime').value = time;
+}
+
+function clearSlots() {
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('active'));
+  document.getElementById('selectedTime').value = '';
+}
+
+async function loadDocInfo() {
+  const data = await api('patient.cgi', { action: 'dashboard' });
+  if (!data || !data.ok) return;
+  const el = document.getElementById('docDisplay');
+  if (data.doctor && data.doctor !== 'Not assigned yet') {
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-dark));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff">👩‍⚕️</div>
+        <div>
+          <div style="font-weight:700;font-size:1rem;color:var(--text)">${data.doctor}</div>
+          <div style="font-size:.83rem;color:var(--text-soft)">${data.doctor_spec || ''}</div>
+          <span class="badge b-confirmed" style="margin-top:.3rem">✓ Your Assigned Doctor</span>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `<div class="alert alert-warning">⚠️ No doctor has been assigned to you yet. Please contact admin.</div>`;
+    document.getElementById('bookingPanel').style.opacity = '.5';
+    document.getElementById('bookingPanel').style.pointerEvents = 'none';
+  }
+}
+
+async function loadHistory() {
+  const data = await api('patient.cgi', { action: 'my_appointments' });
+  const tbody = document.getElementById('apptTbody');
+  if (!data || !data.ok || !data.appointments.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">No appointments found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.appointments.map(a => `
+    <tr>
+      <td><strong>${a.doctor}</strong></td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.reason||'—'}</td>
+      <td>${badge(a.status)}</td>
+      <td>${(a.status==='pending'||a.status==='confirmed')
+        ? `<button class="btn btn-danger btn-sm" onclick="cancelAppt(${a.id})">Cancel</button>`
+        : '—'}</td>
+    </tr>`).join('');
+}
+
+async function cancelAppt(id) {
+  if (!confirm('Cancel this appointment?')) return;
+  const r = await api('patient.cgi', { action:'cancel_appointment', appointment_id:id });
+  if (r && r.ok) { toast('Appointment cancelled', 'info'); loadHistory(); }
+  else toast(r?.message || 'Could not cancel', 'error');
+}
+
+document.getElementById('bookForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const date = document.getElementById('apptDate').value;
+  const time = document.getElementById('selectedTime').value;
+  const alertEl = document.getElementById('bookAlert');
+  alertEl.innerHTML = '';
+
+  if (!date) { toast('Please select a date', 'warning'); return; }
+  if (!time) { toast('Please select a time slot', 'warning'); return; }
+
+  const data = Object.fromEntries(new FormData(e.target));
+  data.action = 'book_appointment';
+
+  const result = await api('patient.cgi', data);
+  if (result && result.ok) {
+    document.getElementById('confirmBanner').classList.remove('hidden');
+    document.getElementById('confirmBanner').scrollIntoView({ behavior:'smooth' });
+    e.target.reset();
+    clearSlots();
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result?.message || 'Booking failed'}</div>`;
+  }
+});
+
+// Set min date to tomorrow
+document.addEventListener('DOMContentLoaded', () => {
+  const d = new Date(); d.setDate(d.getDate()+1);
+  document.getElementById('apptDate').min = d.toISOString().split('T')[0];
+  renderSlots();
+  loadDocInfo();
+});
+</script>
+</body>
+</html>

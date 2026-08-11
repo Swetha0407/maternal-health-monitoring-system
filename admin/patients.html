@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patients — Embrio Admin</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Admin Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="/embrio/admin/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <div class="sidebar-section">Management</div>
+      <a href="/embrio/admin/patients.html" class="active"><span class="ni">👥</span> Patients</a>
+      <a href="/embrio/admin/doctors.html">     <span class="ni">👩‍⚕️</span> Doctors</a>
+      <a href="/embrio/admin/assignments.html"> <span class="ni">🔗</span> Assignments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>👥 All Patients</h2><p>View and manage all registered patients</p></div>
+      <a href="/embrio/admin/assignments.html" class="btn btn-accent btn-sm">🔗 Assign Doctors</a>
+    </div>
+
+    <!-- Search + filter -->
+    <div style="display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap">
+      <input type="search" id="patSearch" placeholder="🔍 Search by name or phone..." style="flex:1;min-width:220px" oninput="filterPats(this.value)">
+      <select id="filterStatus" onchange="filterPats(document.getElementById('patSearch').value)" style="min-width:160px">
+        <option value="">All Patients</option>
+        <option value="assigned">Assigned</option>
+        <option value="unassigned">Unassigned</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-grid fu mb-2" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val" id="totalPat">—</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="activePat">—</div><div class="stat-lbl">Active</div></div>
+      <div class="stat-card"><div class="stat-icon">🔗</div><div class="stat-val" id="assignedPat">—</div><div class="stat-lbl">Assigned</div></div>
+      <div class="stat-card accent-card"><div class="stat-icon">⚠️</div><div class="stat-val" id="unassignedPat">—</div><div class="stat-lbl">Unassigned</div></div>
+    </div>
+
+    <!-- Table -->
+    <div class="card fu">
+      <div class="table-wrap">
+        <table id="patTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient Name</th>
+              <th>Age</th>
+              <th>Blood Group</th>
+              <th>Pregnancy Week</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Assigned Doctor</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patTbody">
+            <tr><td colspan="10" style="text-align:center;color:var(--text-soft);padding:2rem">Loading patients...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(4,1fr)">
+    <a href="/embrio/admin/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/admin/patients.html" class="active"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/admin/doctors.html"><span class="mn-icon">👩‍⚕️</span>Doctors</a>
+    <a href="/embrio/admin/assignments.html"><span class="mn-icon">🔗</span>Assign</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+let allPats = [];
+
+function filterPats(q) {
+  const statusFilter = document.getElementById('filterStatus').value;
+  q = q.toLowerCase();
+  let list = allPats.filter(p =>
+    p.name.toLowerCase().includes(q) || (p.phone||'').includes(q)
+  );
+  if (statusFilter === 'assigned')   list = list.filter(p => p.doctor !== 'Unassigned');
+  if (statusFilter === 'unassigned') list = list.filter(p => p.doctor === 'Unassigned');
+  if (statusFilter === 'active')     list = list.filter(p => p.active == 1);
+  if (statusFilter === 'inactive')   list = list.filter(p => p.active == 0);
+  renderPats(list);
+}
+
+function renderPats(list) {
+  const tbody = document.getElementById('patTbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-soft);padding:2rem">No patients found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((p, i) => `
+    <tr>
+      <td style="color:var(--text-soft)">${i+1}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td>${p.blood_group||'—'}</td>
+      <td><span style="font-weight:600;color:var(--brand-dark)">${p.week} wks</span></td>
+      <td>${p.phone||'—'}</td>
+      <td style="font-size:.82rem;color:var(--text-soft)">${p.email}</td>
+      <td>${p.doctor==='Unassigned'
+        ? `<span class="badge b-warning">⚠️ Unassigned</span> <a href="assignments.html?pid=${p.id}" style="font-size:.75rem;color:var(--accent)">Assign →</a>`
+        : `<span class="badge b-confirmed">✓ ${p.doctor}</span>`}</td>
+      <td>${p.active==1
+        ? '<span class="badge b-active">Active</span>'
+        : '<span class="badge b-inactive">Inactive</span>'}</td>
+      <td>
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+          <a href="/embrio/admin/assignments.html?pid=${p.id}" class="btn btn-accent btn-sm">🔗 Assign</a>
+          <button class="btn btn-sm ${p.active==1?'btn-danger':'btn-success'}"
+            onclick="toggleUser(${p.id},${p.active==1?0:1},this)">
+            ${p.active==1?'Deactivate':'Activate'}
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function toggleUser(userId, newActive, btn) {
+  btn.disabled = true;
+  const result = await api('admin.cgi', { action:'toggle_user', user_id:userId, active:newActive });
+  if (result && result.ok) {
+    toast(`Account ${newActive?'activated':'deactivated'}`, 'success');
+    loadPatients();
+  } else {
+    toast('Update failed', 'error');
+    btn.disabled = false;
+  }
+}
+
+async function loadPatients(search = '') {
+  const data = await api('admin.cgi', { action:'all_patients', search });
+  if (!data || !data.ok) return;
+  allPats = data.patients || [];
+
+  // Update stats
+  document.getElementById('totalPat').textContent      = allPats.length;
+  document.getElementById('activePat').textContent     = allPats.filter(p=>p.active==1).length;
+  document.getElementById('assignedPat').textContent   = allPats.filter(p=>p.doctor!=='Unassigned').length;
+  document.getElementById('unassignedPat').textContent = allPats.filter(p=>p.doctor==='Unassigned').length;
+
+  renderPats(allPats);
+}
+
+document.addEventListener('DOMContentLoaded', () => loadPatients());
+</script>
+</body>
+</html>

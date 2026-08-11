@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html" class="active"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html">          <span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html">      <span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <h2 id="docWelcome">Good morning, Doctor! 👩‍⚕️</h2>
+        <p id="docSpec" style="color:var(--text-soft)">Loading specialization...</p>
+      </div>
+      <a href="/embrio/doctor/patients.html" class="btn btn-accent btn-sm">👥 View My Patients</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid fu">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-val" id="statPat">—</div>
+        <div class="stat-lbl">Assigned Patients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val" id="statAppts">—</div>
+        <div class="stat-lbl">Today's Appointments</div>
+      </div>
+      <div class="stat-card accent-card">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-val" id="statAlerts">—</div>
+        <div class="stat-lbl">Unread Alerts</div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="card fu d1 mb-2">
+      <div class="card-header">
+        <div class="card-icon ci-accent">🚨</div>
+        <div><h3 style="font-size:1rem">Patient Health Alerts</h3><p style="font-size:.8rem;color:var(--text-soft)">Alerts from your assigned patients' vitals</p></div>
+      </div>
+      <div id="alertsList"><p style="color:var(--text-soft)">Loading alerts...</p></div>
+    </div>
+
+    <!-- Today's appointments -->
+    <div class="card fu d2 mb-2">
+      <div class="card-header">
+        <div class="card-icon ci-accent">📅</div>
+        <div><h3 style="font-size:1rem">Today's Schedule</h3><p style="font-size:.8rem;color:var(--text-soft)">Appointments for today</p></div>
+        <a href="/embrio/doctor/appointments.html" style="margin-left:auto;font-size:.82rem;color:var(--accent);font-weight:600">View all →</a>
+      </div>
+      <div id="todayAppts"><p style="color:var(--text-soft)">Loading schedule...</p></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card fu d3">
+      <div class="card-header"><div class="card-icon ci-sand">⚡</div><h3 style="font-size:1rem">Quick Actions</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem">
+        <a href="/embrio/doctor/patients.html"     class="btn btn-accent">👥 My Patients</a>
+        <a href="/embrio/doctor/appointments.html" class="btn" style="background:var(--accent-light);color:var(--accent-dark);border:none">📅 Appointments</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html" class="active"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+async function loadDocDashboard() {
+  const data = await api('doctor.cgi', { action: 'dashboard' });
+  if (!data || !data.ok) { window.location.href='/embrio/shared/login.html'; return; }
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('docWelcome').textContent = `${greet}, ${data.name}! 👩‍⚕️`;
+  document.getElementById('docSpec').textContent    = data.spec || 'Embrio Doctor Portal';
+  document.getElementById('statPat').textContent    = data.total_patients;
+  document.getElementById('statAppts').textContent  = data.today_appts;
+  document.getElementById('statAlerts').textContent = data.alerts?.length || 0;
+
+  // Alerts
+  const alertsEl = document.getElementById('alertsList');
+  if (data.alerts && data.alerts.length) {
+    alertsEl.innerHTML = data.alerts.map(a => `
+      <div class="alert alert-${a.type==='critical'?'error':a.type==='warning'?'warning':'info'}" style="margin-bottom:.5rem;cursor:pointer" onclick="window.location.href='/embrio/doctor/patients.html'">
+        ${alertIcon(a.type)} <div><strong>${a.patient}</strong> — ${a.msg}<br><span style="font-size:.75rem;opacity:.75">${a.date}</span></div>
+      </div>`).join('');
+  } else {
+    alertsEl.innerHTML = '<div class="alert alert-success">✅ No unread alerts from your patients.</div>';
+  }
+
+  // Today appointments
+  const todayEl = document.getElementById('todayAppts');
+  const res = await api('doctor.cgi', { action: 'appointments', filter: 'today' });
+  if (res && res.ok && res.appointments.length) {
+    todayEl.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Patient</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${res.appointments.map(a=>`
+        <tr>
+          <td><strong>${a.patient}</strong></td>
+          <td>${a.time}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.reason||'—'}</td>
+          <td>${badge(a.status)}</td>
+          <td><a href="/embrio/doctor/patient-details.html?id=${a.pid}" class="btn btn-accent btn-sm">View</a></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  } else {
+    todayEl.innerHTML = '<p style="color:var(--text-soft)">No appointments scheduled for today.</p>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadDocDashboard);
+</script>
+</body>
+</html>

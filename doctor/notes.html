@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Notes — Embrio Doctor</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.note-card {
+  background:var(--warm-white);
+  border-radius:var(--radius);
+  border:1px solid var(--border-soft);
+  padding:1.4rem;
+  transition:var(--tr);
+  border-left:4px solid var(--accent);
+}
+.note-card:hover { box-shadow:var(--shadow); }
+.note-card.editing { border-left-color:var(--brand); background:var(--accent-light); }
+
+.note-header { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; margin-bottom:.6rem; flex-wrap:wrap; }
+.note-title  { font-weight:700; font-size:.98rem; color:var(--text); }
+.note-meta   { font-size:.75rem; color:var(--text-soft); display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.note-body   { font-size:.88rem; color:var(--text-mid); line-height:1.65; white-space:pre-wrap; }
+
+.add-note-panel {
+  background:linear-gradient(135deg,var(--accent-light),var(--warm-white));
+  border-radius:var(--radius);
+  padding:1.75rem;
+  border:1px solid var(--border-soft);
+  margin-bottom:1.5rem;
+}
+
+.pat-chip {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:var(--accent); color:#fff;
+  padding:.28rem .85rem; border-radius:50px;
+  font-size:.8rem; font-weight:700;
+}
+
+.notes-grid { display:flex; flex-direction:column; gap:.85rem; }
+.empty-state { text-align:center; padding:3rem 1rem; color:var(--text-soft); }
+.empty-state .empty-icon { font-size:3rem; margin-bottom:.75rem; display:block; }
+</style>
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html">   <span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html">    <span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html"><span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-sm btn-block" data-logout
+        style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">
+        🚪 Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <h2>📝 Medical Notes</h2>
+        <p>Add and review clinical notes for your assigned patients</p>
+      </div>
+    </div>
+
+    <!-- Add Note Panel -->
+    <div class="add-note-panel fu">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem">
+        <h3 style="font-size:1.05rem">➕ Add New Note</h3>
+        <div id="selectedPatChip"></div>
+      </div>
+
+      <div id="addNoteAlert"></div>
+
+      <form id="addNoteForm">
+        <!-- Patient selector -->
+        <div class="form-group">
+          <label>Select Patient *</label>
+          <select id="patientSelect" name="patient_id" required onchange="onPatChange(this)">
+            <option value="">— Choose an assigned patient —</option>
+          </select>
+          <div class="form-error">Please select a patient</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Note Title</label>
+            <input type="text" name="title" id="noteTitle"
+              placeholder="e.g. Visit Summary, Prescription, Lab Results, Advice">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="title" id="noteCategoryPick" onchange="fillCategory(this.value)">
+              <option value="">— Quick pick category —</option>
+              <option>Visit Summary</option>
+              <option>Prescription</option>
+              <option>Lab Results</option>
+              <option>Dietary Advice</option>
+              <option>Exercise Recommendation</option>
+              <option>Follow-up Instructions</option>
+              <option>Emergency Notes</option>
+              <option>Ultrasound Report</option>
+              <option>Vaccination Record</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Note Content *</label>
+          <textarea name="note_text" id="noteContent" rows="5"
+            placeholder="Enter detailed clinical notes, observations, prescriptions, follow-up instructions..."
+            style="min-height:120px"></textarea>
+          <div class="form-error">Note content is required</div>
+          <div style="text-align:right;font-size:.75rem;color:var(--text-soft);margin-top:.25rem">
+            <span id="charCount">0</span> characters
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button type="submit" class="btn btn-accent">💾 Save Note</button>
+          <button type="reset"  class="btn btn-outline" onclick="resetForm()">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap" class="fu d1">
+      <div style="flex:1;min-width:200px">
+        <input type="search" id="noteSearch" placeholder="🔍 Search notes by title or content..."
+          oninput="filterNotes(this.value)">
+      </div>
+      <select id="patFilter" onchange="filterNotes(document.getElementById('noteSearch').value)" style="min-width:200px">
+        <option value="">All Patients</option>
+      </select>
+      <div style="font-size:.82rem;color:var(--text-soft)">
+        Showing <strong id="noteCount">—</strong> notes
+      </div>
+    </div>
+
+    <!-- Notes list -->
+    <div class="notes-grid" id="notesList">
+      <div class="empty-state">
+        <span class="empty-icon">📝</span>
+        <p>Loading notes...</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html">   <span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html">    <span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script src="../js/doctor.js"></script>
+</body>
+</html>

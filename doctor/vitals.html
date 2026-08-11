@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Vitals — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.vital-input-wrap { display:grid; grid-template-columns:1fr auto; gap:.5rem; align-items:end; }
+.unit-box { background:var(--sand); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:.72rem .9rem; font-size:.85rem; font-weight:700; color:var(--text-soft); white-space:nowrap; }
+.range-hint { font-size:.73rem; color:var(--text-soft); margin-top:.25rem; }
+.live-check { background:var(--sand); border-radius:var(--radius-sm); padding:1.1rem; margin-bottom:1rem; }
+.bp-indicator { display:flex; align-items:center; gap:.5rem; margin-top:.4rem; }
+.bp-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+.normal-ref { background:var(--warm-white); border-radius:var(--radius-sm); padding:1rem; border:1px solid var(--border-soft); }
+.ref-row { display:flex; justify-content:space-between; align-items:center; font-size:.83rem; padding:.35rem 0; border-bottom:1px solid var(--border-soft); }
+.ref-row:last-child { border-bottom:none; }
+</style>
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html"><span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html"><span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div>
+        <a href="#" id="backLink" style="font-size:.85rem;color:var(--accent);font-weight:600">← Back to Patient</a>
+        <h2 style="margin-top:.3rem">🩺 Record Vitals</h2>
+        <p>Recording for: <strong id="patientName" style="color:var(--accent-dark)">—</strong></p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem">
+
+      <!-- Vitals form -->
+      <div class="card fu">
+        <div class="card-header">
+          <div class="card-icon ci-accent">🩺</div>
+          <div><h3 style="font-size:1rem">Enter Health Parameters</h3><p style="font-size:.8rem;color:var(--text-soft)">All values entered here are saved to patient record</p></div>
+        </div>
+
+        <div id="vitalAlert"></div>
+
+        <form id="vitalsForm">
+
+          <!-- Blood Pressure -->
+          <div class="form-group">
+            <label>Blood Pressure</label>
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center">
+              <div>
+                <input type="number" name="bp_systolic" id="bpSys" placeholder="Systolic" min="60" max="220" oninput="liveCheck()">
+                <div class="range-hint">Normal: 90–120 mmHg</div>
+              </div>
+              <span style="font-size:1.3rem;color:var(--text-soft);text-align:center;padding-bottom:1.2rem">/</span>
+              <div>
+                <input type="number" name="bp_diastolic" id="bpDia" placeholder="Diastolic" min="40" max="130" oninput="liveCheck()">
+                <div class="range-hint">Normal: 60–80 mmHg</div>
+              </div>
+            </div>
+            <div class="bp-indicator" id="bpStatus"></div>
+          </div>
+
+          <!-- Weight -->
+          <div class="form-group">
+            <label>Weight</label>
+            <div class="vital-input-wrap">
+              <input type="number" name="weight" placeholder="e.g. 65.5" min="30" max="200" step="0.1" oninput="liveCheck()">
+              <div class="unit-box">kg</div>
+            </div>
+          </div>
+
+          <!-- Sugar -->
+          <div class="form-group">
+            <label>Blood Sugar Level</label>
+            <div class="vital-input-wrap">
+              <input type="number" name="sugar_level" id="sugarInp" placeholder="e.g. 95" min="40" max="600" oninput="liveCheck()">
+              <div class="unit-box">mg/dL</div>
+            </div>
+            <div class="range-hint">Fasting normal: 70–100 mg/dL</div>
+          </div>
+
+          <!-- Temperature -->
+          <div class="form-group">
+            <label>Body Temperature</label>
+            <div class="vital-input-wrap">
+              <input type="number" name="temperature" id="tempInp" placeholder="e.g. 37.0" min="34" max="42" step="0.1" oninput="liveCheck()">
+              <div class="unit-box">°C</div>
+            </div>
+            <div class="range-hint">Normal: 36.1–37.2°C</div>
+          </div>
+
+          <!-- Pregnancy week update -->
+          <div class="form-group">
+            <label>Update Pregnancy Week (optional)</label>
+            <input type="number" name="pregnancy_week" placeholder="Current week (0–42)" min="0" max="42">
+          </div>
+
+          <!-- Symptoms -->
+          <div class="form-group">
+            <label>Symptoms Observed</label>
+            <input type="text" name="symptoms" placeholder="e.g. Mild headache, ankle swelling, nausea">
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group">
+            <label>Clinical Notes</label>
+            <textarea name="notes" placeholder="Clinical observations, prescriptions, advice given..."></textarea>
+          </div>
+
+          <!-- Live risk preview -->
+          <div class="live-check" id="liveRisk" style="display:none">
+            <p style="font-size:.78rem;font-weight:700;color:var(--text-soft);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em">⚡ Live Health Check</p>
+            <div id="liveRiskContent"></div>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-block btn-lg">💾 Save Vitals to Patient Record</button>
+        </form>
+      </div>
+
+      <!-- Reference panel -->
+      <div style="display:flex;flex-direction:column;gap:1.1rem">
+        <div class="card fu d1">
+          <div class="card-header"><div class="card-icon ci-sand">📋</div><h3 style="font-size:1rem">Normal Ranges</h3></div>
+          <div class="normal-ref">
+            <div class="ref-row"><span>Blood Pressure</span><span class="badge b-confirmed">90/60 – 120/80</span></div>
+            <div class="ref-row"><span>Sugar (Fasting)</span><span class="badge b-confirmed">70 – 100 mg/dL</span></div>
+            <div class="ref-row"><span>Sugar (Post-meal)</span><span class="badge b-confirmed">&lt; 140 mg/dL</span></div>
+            <div class="ref-row"><span>Temperature</span><span class="badge b-confirmed">36.1 – 37.2°C</span></div>
+            <div class="ref-row" style="color:#c0392b;font-size:.8rem"><span>High BP (Alert)</span><span class="badge b-critical">&gt; 140/90</span></div>
+            <div class="ref-row" style="color:#c0392b;font-size:.8rem"><span>Severe Hypertension</span><span class="badge b-critical">&gt; 160/110</span></div>
+          </div>
+        </div>
+
+        <div class="card fu d2">
+          <div class="card-header"><div class="card-icon ci-accent">⚠️</div><h3 style="font-size:1rem">Alert Thresholds</h3></div>
+          <div style="font-size:.83rem;line-height:1.8;color:var(--text-mid)">
+            <div>🚨 <strong>Critical alert</strong> sent to patient + doctor when:</div>
+            <div style="padding:.4rem 0 .4rem 1rem;color:var(--text-soft)">
+              BP &gt; 160/110 mmHg<br>
+              Sugar &gt; 200 mg/dL<br>
+              Temperature &gt; 38.5°C
+            </div>
+            <div>⚠️ <strong>Warning alert</strong> when:</div>
+            <div style="padding:.4rem 0 0 1rem;color:var(--text-soft)">
+              BP &gt; 140/90 mmHg<br>
+              Sugar &gt; 140 mg/dL<br>
+              Temperature &gt; 37.5°C
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html" class="active"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const patId   = params.get('id');
+const patName = params.get('name') || 'Patient';
+
+document.getElementById('patientName').textContent = patName;
+document.getElementById('backLink').href = `/embrio/doctor/patient-details.html?id=${patId}`;
+
+function liveCheck() {
+  const sys  = parseInt(document.getElementById('bpSys').value)   || 0;
+  const dia  = parseInt(document.getElementById('bpDia').value)   || 0;
+  const sug  = parseFloat(document.getElementById('sugarInp').value) || 0;
+  const temp = parseFloat(document.getElementById('tempInp').value)  || 0;
+
+  // BP status indicator
+  const bpEl = document.getElementById('bpStatus');
+  if (sys > 0) {
+    if (sys > 160 || dia > 110)
+      bpEl.innerHTML = '<span class="bp-dot" style="background:#c0392b"></span><span style="font-size:.8rem;color:#c0392b;font-weight:700">Severe Hypertension — Immediate action needed</span>';
+    else if (sys > 140 || dia > 90)
+      bpEl.innerHTML = '<span class="bp-dot" style="background:#f39c12"></span><span style="font-size:.8rem;color:#d68910;font-weight:700">High BP — Monitor closely</span>';
+    else if (sys < 90 || dia < 60)
+      bpEl.innerHTML = '<span class="bp-dot" style="background:#3498db"></span><span style="font-size:.8rem;color:#2471a3;font-weight:700">Low BP — Ensure hydration</span>';
+    else
+      bpEl.innerHTML = '<span class="bp-dot" style="background:#27ae60"></span><span style="font-size:.8rem;color:#1e8449;font-weight:700">Normal BP ✓</span>';
+  } else { bpEl.innerHTML = ''; }
+
+  const risks = [];
+  if (sys > 160 || dia > 110) risks.push({ c:'error',   m:`🚨 Severe hypertension (${sys}/${dia} mmHg) — Critical alert will be sent` });
+  else if (sys > 140 || dia > 90) risks.push({ c:'warning', m:`⚠️ High BP (${sys}/${dia} mmHg) — Warning alert will be sent` });
+  if (sug > 200)  risks.push({ c:'error',   m:`🚨 Critical blood sugar (${sug} mg/dL) — Critical alert will be sent` });
+  else if (sug > 140) risks.push({ c:'warning', m:`⚠️ Elevated blood sugar (${sug} mg/dL) — Warning alert will be sent` });
+  if (temp > 38.5) risks.push({ c:'error',   m:`🚨 High fever (${temp}°C) — Critical alert will be sent` });
+  else if (temp > 37.5) risks.push({ c:'warning', m:`⚠️ Mild fever (${temp}°C) — Warning alert will be sent` });
+
+  const panel = document.getElementById('liveRisk');
+  const content = document.getElementById('liveRiskContent');
+  if (risks.length) {
+    panel.style.display = 'block';
+    content.innerHTML = risks.map(r =>
+      `<div class="alert alert-${r.c}" style="padding:.5rem .8rem;margin-bottom:.3rem;font-size:.82rem">${r.m}</div>`
+    ).join('');
+  } else { panel.style.display = 'none'; }
+}
+
+document.getElementById('vitalsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!patId) { toast('No patient selected', 'error'); return; }
+
+  const data = Object.fromEntries(new FormData(e.target));
+  data.action     = 'add_vitals';
+  data.patient_id = patId;
+
+  const result = await api('doctor.cgi', data);
+  const alertEl = document.getElementById('vitalAlert');
+
+  if (result && result.ok) {
+    alertEl.innerHTML = '<div class="alert alert-success">✅ Vitals saved successfully! Alerts generated if any abnormal values detected.</div>';
+    e.target.reset();
+    document.getElementById('bpStatus').innerHTML = '';
+    document.getElementById('liveRisk').style.display = 'none';
+    setTimeout(() => {
+      window.location.href = `/embrio/doctor/patient-details.html?id=${patId}`;
+    }, 1800);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result?.message || 'Failed to save vitals'}</div>`;
+  }
+});
+</script>
+</body>
+</html>

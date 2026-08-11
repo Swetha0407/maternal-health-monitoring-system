@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Records — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/patient/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/patient/records.html" class="active"><span class="ni">📊</span> Health Records</a>
+      <a href="/embrio/patient/pregnancy.html"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="/embrio/patient/appointments.html"><span class="ni">📅</span> Appointments</a>
+      <a href="/embrio/patient/emergency.html"><span class="ni">🚨</span> Emergency</a>
+      <a href="/embrio/patient/profile.html"><span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>📊 Health Records</h2><p>Your complete health history recorded by your doctor</p></div>
+      <button class="btn btn-primary btn-sm" onclick="downloadReport()">⬇️ Download Report</button>
+    </div>
+
+    <!-- Latest vitals -->
+    <div class="vitals-grid fu mb-3" id="latestVitals">
+      <div class="vital-card"><div class="vital-icon">🩺</div><div class="vital-val" id="lBP">—</div><div class="vital-unit">mmHg</div><div class="vital-lbl">Blood Pressure</div></div>
+      <div class="vital-card"><div class="vital-icon">⚖️</div><div class="vital-val" id="lWt">—</div><div class="vital-unit">kg</div><div class="vital-lbl">Weight</div></div>
+      <div class="vital-card"><div class="vital-icon">🍬</div><div class="vital-val" id="lSug">—</div><div class="vital-unit">mg/dL</div><div class="vital-lbl">Sugar</div></div>
+      <div class="vital-card"><div class="vital-icon">🌡️</div><div class="vital-val" id="lTemp">—</div><div class="vital-unit">°C</div><div class="vital-lbl">Temperature</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+      <div class="card fu d1">
+        <div class="card-header"><div class="card-icon ci-brand">📈</div><div><h3 style="font-size:1rem">Blood Pressure Trend</h3><p style="font-size:.8rem;color:var(--text-soft)">Last 10 readings</p></div></div>
+        <div class="chart-box"><canvas id="bpChart"></canvas></div>
+        <div class="legend mt-1">
+          <div class="leg-item"><div class="leg-dot" style="background:#C4526A"></div>Systolic</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#9E3A52"></div>Diastolic</div>
+        </div>
+      </div>
+      <div class="card fu d2">
+        <div class="card-header"><div class="card-icon ci-sand">⚖️</div><div><h3 style="font-size:1rem">Weight & Sugar Trend</h3><p style="font-size:.8rem;color:var(--text-soft)">Last 10 readings</p></div></div>
+        <div class="chart-box"><canvas id="wtChart"></canvas></div>
+        <div class="legend mt-1">
+          <div class="leg-item"><div class="leg-dot" style="background:#7B4EA6"></div>Weight (kg)</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#f39c12"></div>Sugar (mg/dL)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('vitals',this)">🩺 Vitals History</button>
+      <button class="tab-btn" onclick="switchTab('notes',this)">📝 Doctor Notes</button>
+    </div>
+
+    <!-- Vitals table -->
+    <div id="tabVitals">
+      <div class="card fu">
+        <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <div class="card-icon ci-brand">📋</div>
+            <div><h3 style="font-size:1rem">All Health Readings</h3><p style="font-size:.8rem;color:var(--text-soft)">Recorded by your doctor</p></div>
+          </div>
+          <input type="search" id="recordSearch" placeholder="Search..." style="width:200px" oninput="filterRecs(this.value)">
+        </div>
+        <div class="table-wrap">
+          <table id="recTable">
+            <thead><tr><th>Date & Time</th><th>BP (mmHg)</th><th>Weight (kg)</th><th>Sugar (mg/dL)</th><th>Temp (°C)</th><th>Symptoms</th><th>Status</th></tr></thead>
+            <tbody id="recTbody"><tr><td colspan="7" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes table -->
+    <div id="tabNotes" class="hidden">
+      <div class="card fu">
+        <div class="card-header"><div class="card-icon ci-brand">📝</div><div><h3 style="font-size:1rem">Doctor's Medical Notes</h3><p style="font-size:.8rem;color:var(--text-soft)">Notes added by your assigned doctor</p></div></div>
+        <div id="notesList"><p style="color:var(--text-soft);padding:1rem">Loading notes...</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="/embrio/patient/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/patient/records.html" class="active"><span class="mn-icon">📊</span>Records</a>
+    <a href="/embrio/patient/pregnancy.html"><span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="/embrio/patient/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+    <a href="/embrio/patient/emergency.html"><span class="mn-icon">🚨</span>SOS</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+let allRecs = [], patientInfo = {};
+
+function switchTab(tab, btn) {
+  document.getElementById('tabVitals').classList.toggle('hidden', tab !== 'vitals');
+  document.getElementById('tabNotes').classList.toggle('hidden',  tab !== 'notes');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'notes') loadNotes();
+}
+
+function filterRecs(q) {
+  document.querySelectorAll('#recTbody tr[data-row]').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function statusBadge(bps, bpd, sug, temp) {
+  if (bps > 160 || bpd > 110 || sug > 200 || temp > 38.5) return '<span class="badge b-critical">⚠️ Critical</span>';
+  if (bps > 140 || bpd > 90  || sug > 140 || temp > 37.5) return '<span class="badge b-warning">⚠️ Watch</span>';
+  return '<span class="badge b-confirmed">✓ Normal</span>';
+}
+
+async function loadRecords() {
+  const data = await api('patient.cgi', { action: 'my_records' });
+  if (!data || !data.ok) return;
+  allRecs = data.records || [];
+
+  // Latest vitals display
+  if (allRecs.length) {
+    const r = allRecs[0];
+    document.getElementById('lBP').textContent   = `${r.bp_s}/${r.bp_d}`;
+    document.getElementById('lWt').textContent   = r.wt;
+    document.getElementById('lSug').textContent  = r.sug;
+    document.getElementById('lTemp').textContent = r.temp;
+  }
+
+  // Table
+  const tbody = document.getElementById('recTbody');
+  if (!allRecs.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-soft);padding:2rem">No health records yet. Your doctor will record vitals at your next visit.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allRecs.map(r => `
+    <tr data-row>
+      <td style="white-space:nowrap">${r.date}</td>
+      <td><strong>${r.bp_s}/${r.bp_d}</strong></td>
+      <td>${r.wt}</td><td>${r.sug}</td><td>${r.temp}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.symp}">${r.symp||'—'}</td>
+      <td>${statusBadge(r.bp_s,r.bp_d,r.sug,r.temp)}</td>
+    </tr>`).join('');
+
+  // Charts (reverse for chronological)
+  const rev = [...allRecs].reverse();
+  const labels = rev.map(r => r.date.slice(5,10));
+  makeLineChart('bpChart', labels, [
+    { label:'Systolic', data:rev.map(r=>r.bp_s), borderColor:'#C4526A', backgroundColor:'rgba(196,82,106,.1)', tension:.4, fill:true },
+    { label:'Diastolic',data:rev.map(r=>r.bp_d), borderColor:'#9E3A52', backgroundColor:'rgba(158,58,82,.1)',   tension:.4 }
+  ]);
+  makeLineChart('wtChart', labels, [
+    { label:'Weight (kg)',   data:rev.map(r=>r.wt),  borderColor:'#7B4EA6', backgroundColor:'rgba(123,78,166,.1)', tension:.4, fill:true },
+    { label:'Sugar (mg/dL)',data:rev.map(r=>r.sug), borderColor:'#f39c12', backgroundColor:'rgba(243,156,18,.1)', tension:.4 }
+  ]);
+}
+
+async function loadNotes() {
+  const data = await api('patient.cgi', { action: 'my_notes' });
+  const el = document.getElementById('notesList');
+  if (!data || !data.ok || !data.notes.length) {
+    el.innerHTML = '<p style="color:var(--text-soft);padding:1rem">No medical notes added yet.</p>';
+    return;
+  }
+  el.innerHTML = data.notes.map(n => `
+    <div style="background:var(--brand-pale);border-radius:var(--radius-sm);padding:1.1rem;margin-bottom:.75rem;border-left:3px solid var(--brand)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.4rem;flex-wrap:wrap;gap:.3rem">
+        <strong style="font-size:.9rem">${n.title || 'Medical Note'}</strong>
+        <span style="font-size:.78rem;color:var(--text-soft)">👩‍⚕️ ${n.doctor} · ${n.date}</span>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6">${n.text}</p>
+    </div>`).join('');
+}
+
+function downloadReport() {
+  printReport(getName() || 'Patient', '—', '—', allRecs);
+}
+
+document.addEventListener('DOMContentLoaded', loadRecords);
+</script>
+</body>
+</html>

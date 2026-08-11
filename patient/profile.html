@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.profile-hero { background:linear-gradient(135deg,var(--brand-deeper),var(--brand-dark),var(--brand)); border-radius:var(--radius); padding:2.25rem; color:#fff; display:flex; align-items:center; gap:1.75rem; margin-bottom:1.5rem; flex-wrap:wrap; position:relative; overflow:hidden; }
+.profile-hero::after { content:''; position:absolute; right:-40px; bottom:-40px; width:180px; height:180px; background:rgba(255,255,255,.06); border-radius:50%; }
+.profile-avatar { width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,.2); border:3px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:2.2rem; flex-shrink:0; }
+.profile-hero h2 { color:#fff; font-size:1.5rem; margin-bottom:.2rem; }
+.info-chip { background:rgba(255,255,255,.18); border-radius:50px; padding:.28rem .85rem; font-size:.78rem; font-weight:600; display:inline-block; margin:.15rem; }
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+.info-box { background:var(--sand); border-radius:var(--radius-sm); padding:1rem; }
+.info-box .lbl { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); margin-bottom:.28rem; }
+.info-box .val { font-size:.98rem; font-weight:600; color:var(--text); }
+</style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/patient/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/patient/records.html">  <span class="ni">📊</span> Health Records</a>
+      <a href="/embrio/patient/pregnancy.html"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="/embrio/patient/appointments.html"><span class="ni">📅</span> Appointments</a>
+      <a href="/embrio/patient/emergency.html"><span class="ni">🚨</span> Emergency</a>
+      <a href="/embrio/patient/profile.html" class="active"><span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>👤 My Profile</h2><p>View and update your personal details</p></div>
+    </div>
+
+    <!-- Hero -->
+    <div class="profile-hero fu">
+      <div class="profile-avatar">🌸</div>
+      <div style="position:relative;z-index:1">
+        <h2 id="heroName">Loading...</h2>
+        <p style="opacity:.82;font-size:.9rem" id="heroEmail">—</p>
+        <div style="margin-top:.6rem">
+          <span class="info-chip">🩸 <span id="heroBG">—</span></span>
+          <span class="info-chip">🤰 Week <span id="heroWeek">—</span></span>
+          <span class="info-chip">📞 <span id="heroPhone">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info grid -->
+    <div class="info-grid fu d1 mb-3" id="infoGrid">
+      <div class="info-box"><div class="lbl">Full Name</div><div class="val" id="infoName">—</div></div>
+      <div class="info-box"><div class="lbl">Date of Birth</div><div class="val" id="infoDob">—</div></div>
+      <div class="info-box"><div class="lbl">Blood Group</div><div class="val" id="infoBG">—</div></div>
+      <div class="info-box"><div class="lbl">Pregnancy Week</div><div class="val" id="infoWeek">—</div></div>
+      <div class="info-box"><div class="lbl">Phone</div><div class="val" id="infoPhone">—</div></div>
+      <div class="info-box"><div class="lbl">Emergency Contact</div><div class="val" id="infoEmerg">—</div></div>
+      <div class="info-box"><div class="lbl">Assigned Doctor</div><div class="val" id="infoDoc">—</div></div>
+      <div class="info-box"><div class="lbl">Due Date</div><div class="val" id="infoDue">—</div></div>
+    </div>
+
+    <!-- Edit form -->
+    <div class="card fu d2">
+      <div class="card-header">
+        <div class="card-icon ci-brand">✏️</div>
+        <div><h3 style="font-size:1rem">Update Details</h3><p style="font-size:.8rem;color:var(--text-soft)">You can update contact and pregnancy info</p></div>
+      </div>
+      <div id="profileAlert"></div>
+      <form id="profileForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" id="updPhone" placeholder="10-digit number">
+          </div>
+          <div class="form-group">
+            <label>Emergency Contact</label>
+            <input type="tel" name="emergency_contact" id="updEmerg" placeholder="Spouse / family number">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Last Menstrual Period (LMP)</label>
+            <input type="date" name="lmp_date" id="updLmp">
+          </div>
+          <div class="form-group">
+            <label>Current Pregnancy Week</label>
+            <input type="number" name="pregnancy_week" id="updWeek" placeholder="0–42" min="0" max="42">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea name="address" id="updAddress" placeholder="Current home address"></textarea>
+        </div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+          <button type="reset"  class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Security -->
+    <div class="card fu d3 mt-2">
+      <div class="card-header">
+        <div class="card-icon ci-sand">🔐</div>
+        <h3 style="font-size:1rem">Account Security</h3>
+      </div>
+      <div style="background:var(--sand);border-radius:var(--radius-sm);padding:1rem;font-size:.88rem;color:var(--text-mid)">
+        For password changes, please contact your system administrator or log out and use the login page.
+      </div>
+      <div style="margin-top:1.25rem">
+        <button class="btn btn-danger btn-sm" data-logout>🚪 Logout from All Devices</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="/embrio/patient/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/patient/records.html"><span class="mn-icon">📊</span>Records</a>
+    <a href="/embrio/patient/pregnancy.html"><span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="/embrio/patient/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+    <a href="/embrio/patient/profile.html" class="active"><span class="mn-icon">👤</span>Profile</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+async function loadProfile() {
+  const data = await api('patient.cgi', { action: 'dashboard' });
+  if (!data || !data.ok) return;
+
+  document.getElementById('heroName').textContent  = data.name;
+  document.getElementById('heroPhone').textContent = data.phone || '—';
+  document.getElementById('heroBG').textContent    = data.blood_group || '—';
+  document.getElementById('heroWeek').textContent  = data.pregnancy_week || '0';
+
+  document.getElementById('infoName').textContent  = data.name;
+  document.getElementById('infoBG').textContent    = data.blood_group   || '—';
+  document.getElementById('infoWeek').textContent  = (data.pregnancy_week || 0) + ' weeks';
+  document.getElementById('infoPhone').textContent = data.phone          || '—';
+  document.getElementById('infoEmerg').textContent = data.emergency      || '—';
+  document.getElementById('infoDoc').textContent   = data.doctor         || 'Not assigned';
+  document.getElementById('infoDue').textContent   = data.due_date       || 'Not set';
+
+  document.getElementById('updPhone').value = data.phone      || '';
+  document.getElementById('updEmerg').value = data.emergency  || '';
+  document.getElementById('updWeek').value  = data.pregnancy_week || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  data.action = 'update_profile';
+  const result = await api('patient.cgi', data);
+  const alertEl = document.getElementById('profileAlert');
+  if (result && result.ok) {
+    alertEl.innerHTML = '<div class="alert alert-success">✅ Profile updated successfully!</div>';
+    loadProfile();
+    setTimeout(() => alertEl.innerHTML = '', 3000);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result?.message || 'Update failed'}</div>`;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+</body>
+</html>

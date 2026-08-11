@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointments — Embrio Doctor</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.appt-card { background:var(--warm-white); border-radius:var(--radius); border:1px solid var(--border-soft); padding:1.25rem; transition:var(--tr); }
+.appt-card:hover { box-shadow:var(--shadow); border-color:var(--accent-light); }
+.appt-time-badge { background:var(--accent-light); color:var(--accent-dark); font-size:.8rem; font-weight:700; padding:.28rem .75rem; border-radius:50px; display:inline-flex; align-items:center; gap:.3rem; }
+.appt-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; }
+</style>
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html"><span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html" class="active"><span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>📅 Appointments</h2><p>Manage and update your patient appointments</p></div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="loadAppts('upcoming',this)">🔜 Upcoming</button>
+      <button class="tab-btn"        onclick="loadAppts('today',this)">📅 Today</button>
+      <button class="tab-btn"        onclick="loadAppts('past',this)">📂 Past</button>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-grid fu mb-2" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card"><div class="stat-icon">🔜</div><div class="stat-val" id="upcomingCount">—</div><div class="stat-lbl">Upcoming</div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val" id="todayCount">—</div><div class="stat-lbl">Today</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="pastCount">—</div><div class="stat-lbl">Past</div></div>
+    </div>
+
+    <!-- Table view -->
+    <div class="card fu">
+      <div class="card-header">
+        <div class="card-icon ci-accent">📋</div>
+        <div><h3 style="font-size:1rem" id="tableTitle">Upcoming Appointments</h3><p style="font-size:.8rem;color:var(--text-soft)">Click status to update</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Patient</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="apptTbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html" class="active"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+async function loadAppts(filter, btn) {
+  if (btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const titles = { upcoming:'Upcoming Appointments', today:"Today's Appointments", past:'Past Appointments' };
+  document.getElementById('tableTitle').textContent = titles[filter] || 'Appointments';
+
+  const data = await api('doctor.cgi', { action:'appointments', filter });
+  const tbody = document.getElementById('apptTbody');
+
+  if (!data || !data.ok || !data.appointments.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:2rem">No ${filter} appointments found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.appointments.map(a => `
+    <tr>
+      <td>
+        <div style="font-weight:600">${a.patient}</div>
+        <a href="/embrio/doctor/patient-details.html?id=${a.pid}" style="font-size:.75rem;color:var(--accent)">View records →</a>
+      </td>
+      <td>${a.date}</td>
+      <td><span class="appt-time-badge">🕐 ${a.time}</span></td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-soft);font-size:.85rem">${a.reason||'—'}</td>
+      <td>${badge(a.status)}</td>
+      <td>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          ${a.status==='pending' ? `
+            <button class="btn btn-success btn-sm" onclick="updateAppt(${a.id},'confirmed',this)">✓ Confirm</button>
+            <button class="btn btn-danger btn-sm"  onclick="updateAppt(${a.id},'cancelled',this)">✕ Cancel</button>` : ''}
+          ${a.status==='confirmed' ? `
+            <button class="btn btn-accent btn-sm"  onclick="updateAppt(${a.id},'completed',this)">✅ Done</button>
+            <button class="btn btn-danger btn-sm"  onclick="updateAppt(${a.id},'cancelled',this)">✕ Cancel</button>` : ''}
+          ${(a.status==='completed'||a.status==='cancelled') ? '<span style="color:var(--text-soft);font-size:.82rem">—</span>' : ''}
+          <a href="/embrio/doctor/vitals.html?id=${a.pid}&name=${encodeURIComponent(a.patient)}" class="btn btn-sm" style="background:var(--accent-light);color:var(--accent-dark);border:none">+ Vitals</a>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function updateAppt(id, status, btn) {
+  btn.disabled = true;
+  const result = await api('doctor.cgi', { action:'update_appt', appointment_id:id, status });
+  if (result && result.ok) {
+    toast(`Appointment ${status}`, 'success');
+    // Reload current filter
+    const activeBtn = document.querySelector('.tab-btn.active');
+    const filter = activeBtn?.textContent.trim().includes('Today') ? 'today'
+                 : activeBtn?.textContent.trim().includes('Past')  ? 'past' : 'upcoming';
+    loadAppts(filter);
+  } else {
+    toast(result?.message || 'Update failed', 'error');
+    btn.disabled = false;
+  }
+}
+
+async function loadCounts() {
+  const [u, t, p] = await Promise.all([
+    api('doctor.cgi', { action:'appointments', filter:'upcoming' }),
+    api('doctor.cgi', { action:'appointments', filter:'today' }),
+    api('doctor.cgi', { action:'appointments', filter:'past' })
+  ]);
+  document.getElementById('upcomingCount').textContent = u?.appointments?.length || 0;
+  document.getElementById('todayCount').textContent    = t?.appointments?.length || 0;
+  document.getElementById('pastCount').textContent     = p?.appointments?.length || 0;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadAppts('upcoming');
+  loadCounts();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Patients — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.patient-card { background:var(--warm-white); border-radius:var(--radius); border:1px solid var(--border-soft); padding:1.4rem; transition:var(--tr); cursor:pointer; }
+.patient-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-3px); border-color:var(--accent-light); }
+.patient-avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--accent-light),var(--brand-light)); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+.pat-meta { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.5rem; }
+.meta-chip { font-size:.72rem; background:var(--sand); color:var(--text-mid); padding:.15rem .55rem; border-radius:50px; font-weight:600; }
+.patients-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.1rem; }
+</style>
+</head>
+<body class="doctor-portal">
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Doctor Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/doctor/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/doctor/patients.html" class="active"><span class="ni">👥</span> My Patients</a>
+      <a href="/embrio/doctor/appointments.html"><span class="ni">📅</span> Appointments</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>👥 My Patients</h2><p>Only your assigned patients are shown below</p></div>
+    </div>
+
+    <!-- Search -->
+    <div style="margin-bottom:1.25rem">
+      <input type="search" id="patSearch" placeholder="🔍 Search patients by name or phone..." oninput="filterPatients(this.value)" style="max-width:400px">
+    </div>
+
+    <div class="patients-grid" id="patientsGrid">
+      <p style="color:var(--text-soft)">Loading patients...</p>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(3,1fr)">
+    <a href="/embrio/doctor/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/doctor/patients.html" class="active"><span class="mn-icon">👥</span>Patients</a>
+    <a href="/embrio/doctor/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+let allPatients = [];
+
+function filterPatients(q) {
+  const filtered = allPatients.filter(p =>
+    p.name.toLowerCase().includes(q.toLowerCase()) ||
+    (p.phone||'').includes(q)
+  );
+  renderPatients(filtered);
+}
+
+function renderPatients(list) {
+  const grid = document.getElementById('patientsGrid');
+  if (!list.length) {
+    grid.innerHTML = '<p style="color:var(--text-soft)">No patients found.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="patient-card fu" onclick="window.location.href='/embrio/doctor/patient-details.html?id=${p.id}'">
+      <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.75rem">
+        <div class="patient-avatar">🤰</div>
+        <div>
+          <div style="font-weight:700;font-size:.98rem;color:var(--text)">${p.name}</div>
+          <div style="font-size:.8rem;color:var(--text-soft)">Age ${p.age} · Week ${p.week}</div>
+        </div>
+      </div>
+      <div class="pat-meta">
+        <span class="meta-chip">🩸 ${p.blood_group||'—'}</span>
+        <span class="meta-chip">📞 ${p.phone||'—'}</span>
+        <span class="meta-chip">📊 ${p.vitals} readings</span>
+      </div>
+      <div style="margin-top:.85rem;display:flex;gap:.5rem">
+        <a href="/embrio/doctor/patient-details.html?id=${p.id}" class="btn btn-accent btn-sm" style="flex:1;justify-content:center" onclick="event.stopPropagation()">View Records</a>
+        <a href="/embrio/doctor/vitals.html?id=${p.id}&name=${encodeURIComponent(p.name)}" class="btn btn-sm" style="background:var(--accent-light);color:var(--accent-dark);border:none;flex:1;justify-content:center" onclick="event.stopPropagation()">+ Add Vitals</a>
+      </div>
+    </div>`).join('');
+}
+
+async function loadPatients() {
+  const data = await api('doctor.cgi', { action: 'my_patients' });
+  if (!data || !data.ok) return;
+  allPatients = data.patients || [];
+  renderPatients(allPatients);
+}
+
+document.addEventListener('DOMContentLoaded', loadPatients);
+</script>
+</body>
+</html>

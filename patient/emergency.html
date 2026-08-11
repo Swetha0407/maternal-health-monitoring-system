@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency SOS — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+/* ── SOS page styles ──────────────────────────────────────── */
+.risk-bar-wrap { background:var(--border); border-radius:6px; height:14px; overflow:hidden; margin:.6rem 0; }
+.risk-bar-fill { height:100%; border-radius:6px; transition:width .6s ease; }
+.risk-LOW      { background:linear-gradient(90deg,#27ae60,#2ecc71); }
+.risk-MODERATE { background:linear-gradient(90deg,#f39c12,#f1c40f); }
+.risk-HIGH     { background:linear-gradient(90deg,#e67e22,#e74c3c); }
+.risk-CRITICAL { background:linear-gradient(90deg,#c0392b,#922b21); animation:pulse-red 1s infinite; }
+
+@keyframes pulse-red {
+  0%,100% { opacity:1; } 50% { opacity:.7; }
+}
+
+.risk-badge {
+  display:inline-block; padding:.35rem 1rem; border-radius:50px;
+  font-weight:800; font-size:.95rem; letter-spacing:.05em;
+}
+.badge-LOW      { background:#d5f5e3; color:#1e8449; }
+.badge-MODERATE { background:#fef9e7; color:#d68910; }
+.badge-HIGH     { background:#fdebd0; color:#ca6f1e; }
+.badge-CRITICAL { background:#fadbd8; color:#c0392b; border:2px solid #c0392b; }
+
+.symptom-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:.6rem; margin:.75rem 0;
+}
+.sym-chip {
+  display:flex; align-items:center; gap:.6rem;
+  background:var(--warm-white); border:1.5px solid var(--border-soft);
+  border-radius:var(--radius-sm); padding:.6rem .85rem;
+  cursor:pointer; transition:var(--tr); font-size:.87rem;
+}
+.sym-chip:hover   { border-color:var(--brand); background:var(--brand-pale); }
+.sym-chip.selected { border-color:#c0392b; background:#fadbd8; color:#c0392b; font-weight:600; }
+.sym-chip input   { accent-color:#c0392b; width:16px; height:16px; flex-shrink:0; }
+.weight-dot {
+  margin-left:auto; font-size:.72rem; font-weight:700;
+  color:var(--text-soft); white-space:nowrap;
+}
+
+.hosp-card {
+  background:var(--warm-white); border-radius:var(--radius);
+  border:1px solid var(--border-soft); padding:1.1rem 1.25rem;
+  margin-bottom:.75rem; transition:var(--tr);
+  display:flex; align-items:flex-start; gap:1rem;
+}
+.hosp-card:hover { box-shadow:var(--shadow); }
+.hosp-rank-badge {
+  width:36px; height:36px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.9rem; color:#fff;
+}
+.rank-1 { background:linear-gradient(135deg,#f39c12,#d68910); }
+.rank-2 { background:linear-gradient(135deg,#95a5a6,#717d7e); }
+.rank-3 { background:linear-gradient(135deg,#a04000,#7e5109); }
+
+.sos-q-item {
+  display:flex; align-items:center; gap:.85rem;
+  background:var(--warm-white); border-radius:var(--radius-sm);
+  padding:.9rem 1rem; margin-bottom:.5rem;
+  border-left:4px solid var(--brand);
+}
+.sos-q-item.CRITICAL { border-left-color:#c0392b; background:#fff5f5; }
+.sos-q-item.HIGH     { border-left-color:#e67e22; }
+.sos-q-item.MODERATE { border-left-color:#f39c12; }
+
+.preg-state-card {
+  border-radius:var(--radius); padding:1.5rem;
+  margin-bottom:1.25rem;
+}
+.state-NEAR_DELIVERY { background:linear-gradient(135deg,#fef9e7,#fdebd0); border:1px solid #f39c12; }
+.state-OVERDUE       { background:linear-gradient(135deg,#fadbd8,#f5b7b1); border:2px solid #c0392b; }
+.state-Delivered     { background:linear-gradient(135deg,#d5f5e3,#a9dfbf); border:1px solid #27ae60; }
+.state-default       { background:var(--brand-pale); border:1px solid var(--border-soft); }
+
+.step-indicator {
+  display:flex; gap:0; margin-bottom:1.5rem;
+}
+.step-tab {
+  flex:1; padding:.6rem; text-align:center; font-size:.82rem;
+  font-weight:600; background:var(--sand); border:1px solid var(--border-soft);
+  cursor:pointer; transition:var(--tr); color:var(--text-soft);
+}
+.step-tab:first-child { border-radius:var(--radius-sm) 0 0 var(--radius-sm); }
+.step-tab:last-child  { border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+.step-tab.active      { background:var(--brand); color:#fff; border-color:var(--brand); }
+</style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="records.html">  <span class="ni">📊</span> Health Records</a>
+      <a href="pregnancy.html"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="appointments.html"><span class="ni">📅</span> Appointments</a>
+      <a href="emergency.html" class="active"><span class="ni">🚨</span> Emergency</a>
+      <a href="profile.html"> <span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-sm btn-block" data-logout
+        style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>🚨 Smart Emergency SOS</h2><p>AI-assisted emergency risk assessment + nearest hospital finder</p></div>
+    </div>
+
+    <!-- Quick call row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem">
+      <div class="emg-num-card" onclick="callNum('108')"><div style="font-size:1.4rem">🚑</div><div class="emg-big-num">108</div><div class="emg-label">Ambulance</div></div>
+      <div class="emg-num-card" onclick="callNum('102')"><div style="font-size:1.4rem">🤰</div><div class="emg-big-num">102</div><div class="emg-label">Pregnancy Help</div></div>
+      <div class="emg-num-card" onclick="callNum('104')"><div style="font-size:1.4rem">🏥</div><div class="emg-big-num">104</div><div class="emg-label">Health Line</div></div>
+      <div class="emg-num-card" onclick="callNum('100')"><div style="font-size:1.4rem">👮</div><div class="emg-big-num">100</div><div class="emg-label">Police</div></div>
+    </div>
+
+    <!-- Pregnancy lifecycle alert -->
+    <div id="pregStateBox"></div>
+
+    <!-- Step tabs -->
+    <div class="step-indicator">
+      <div class="step-tab active" onclick="showStep(1,this)">Step 1 · Select Symptoms</div>
+      <div class="step-tab"       onclick="showStep(2,this)">Step 2 · Risk Assessment</div>
+      <div class="step-tab"       onclick="showStep(3,this)">Step 3 · Nearby Hospitals</div>
+    </div>
+
+    <!-- ── STEP 1: Symptoms ── -->
+    <div id="step1" class="fu">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#fadbd8;color:#c0392b">🩺</div>
+          <div><h3 style="font-size:1rem">Select Your Symptoms</h3>
+            <p style="font-size:.8rem;color:var(--text-soft)">
+              Select all symptoms you are experiencing. The system will calculate your risk level.
+            </p>
+          </div>
+        </div>
+
+        <div style="background:#fef9e7;border-radius:var(--radius-sm);padding:.8rem 1rem;margin-bottom:1rem;border:1px solid #f39c12;font-size:.85rem">
+          ⚠️ This tool assists decision-making only. In any life-threatening situation, <strong>call 108 immediately.</strong>
+        </div>
+
+        <div class="symptom-grid" id="symptomGrid">
+          <p style="color:var(--text-soft)">Loading symptoms...</p>
+        </div>
+
+        <div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
+          <button class="btn btn-danger btn-lg" onclick="evaluateSOS()" id="sosBtn" disabled>
+            🚨 Evaluate My Risk
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="clearSymptoms()">Clear All</button>
+          <span style="align-self:center;font-size:.83rem;color:var(--text-soft)">
+            <span id="selCount">0</span> symptom(s) selected
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: Risk Result ── -->
+    <div id="step2" style="display:none">
+      <div class="card fu">
+        <div class="card-header">
+          <div class="card-icon" style="background:#fadbd8;color:#c0392b">📊</div>
+          <div><h3 style="font-size:1rem">Risk Assessment Result</h3>
+            <p style="font-size:.8rem;color:var(--text-soft)">Based on your selected symptoms</p>
+          </div>
+          <div style="margin-left:auto" id="riskBadge"></div>
+        </div>
+
+        <div style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-soft);margin-bottom:.3rem">
+            <span>Risk Score</span>
+            <span id="scoreLabel">—</span>
+          </div>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-fill" id="riskBar" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-soft)">
+            <span>Low</span><span>Moderate</span><span>High</span><span>Critical</span>
+          </div>
+        </div>
+
+        <div id="adviceBox" style="background:var(--brand-pale);border-radius:var(--radius-sm);padding:1rem;border-left:4px solid var(--brand);margin-bottom:1rem;font-size:.9rem;line-height:1.6;color:var(--text-mid)"></div>
+
+        <div id="doctorNotifiedBox" style="display:none"
+             class="alert alert-error" style="margin-bottom:1rem">
+          🚨 Your assigned doctor has been <strong>automatically notified</strong> of this emergency.
+        </div>
+
+        <div id="ambulanceBox" style="display:none"
+             style="background:#fadbd8;border-radius:var(--radius-sm);padding:1rem;margin-bottom:1rem;text-align:center">
+          <p style="font-weight:700;font-size:1.1rem;color:#c0392b">🚑 CALL 108 NOW</p>
+          <button class="btn btn-danger btn-lg" onclick="callNum('108')" style="margin-top:.5rem">
+            Call Ambulance — 108
+          </button>
+        </div>
+
+        <div id="selectedSymptomsBox" style="font-size:.83rem;color:var(--text-soft);margin-bottom:1rem"></div>
+
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="showStep(3, document.querySelectorAll('.step-tab')[2])">
+            🏥 Find Nearest Hospital →
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="showStep(1, document.querySelectorAll('.step-tab')[0])">
+            ← Re-assess
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Hospitals ── -->
+    <div id="step3" style="display:none">
+      <div class="card fu">
+        <div class="card-header">
+          <div class="card-icon" style="background:#d5f5e3;color:#1e8449">🏥</div>
+          <div><h3 style="font-size:1rem">Recommended Hospitals</h3>
+            <p style="font-size:.8rem;color:var(--text-soft)">
+              Ranked by Dijkstra's shortest path + multi-criteria scoring
+            </p>
+          </div>
+        </div>
+
+        <!-- Facility filter -->
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;cursor:pointer">
+            <input type="checkbox" id="needIcu" style="accent-color:var(--brand)"> ICU required
+          </label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;cursor:pointer">
+            <input type="checkbox" id="needBB"> Blood Bank required
+          </label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;cursor:pointer">
+            <input type="checkbox" id="needMat" checked> Maternity care
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="loadHospitals()">🔍 Update Results</button>
+        </div>
+
+        <div style="background:var(--brand-pale);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.8rem;color:var(--text-mid);margin-bottom:1rem">
+          🗺️ Distances calculated using Dijkstra's Algorithm on a weighted hospital network graph.
+          Hospitals ranked by: ICU availability, beds, blood bank, maternity care, distance.
+        </div>
+
+        <div id="hospitalList"><p style="color:var(--text-soft)">Loading hospitals...</p></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Mobile nav -->
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="records.html"><span class="mn-icon">📊</span>Records</a>
+    <a href="pregnancy.html"><span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="appointments.html"><span class="mn-icon">📅</span>Appts</a>
+    <a href="emergency.html" class="active"><span class="mn-icon">🚨</span>SOS</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+const API_SOS = '/cgi-bin/sos.cgi';
+let lastResult = null;
+
+/* ── Step navigation ─────────────────────────────────────── */
+function showStep(n, btn) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).style.display = i===n ? 'block' : 'none';
+  });
+  document.querySelectorAll('.step-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (n === 3) loadHospitals();
+}
+
+/* ── Load symptom list from backend ─────────────────────── */
+async function loadSymptoms() {
+  const res = await fetch(`${API_SOS}?action=get_symptoms`);
+  const data = await res.json();
+  if (!data.ok) return;
+
+  const grid = document.getElementById('symptomGrid');
+  grid.innerHTML = data.symptoms.map(s => `
+    <label class="sym-chip" id="sym_${s.id}" onclick="toggleSym(${s.id})">
+      <input type="checkbox" id="chk_${s.id}" onchange="updateCount()">
+      <span>${s.label}</span>
+      <span class="weight-dot">W:${s.weight}</span>
+    </label>`).join('');
+}
+
+function toggleSym(id) {
+  const chip = document.getElementById('sym_'+id);
+  const chk  = document.getElementById('chk_'+id);
+  chk.checked = !chk.checked;
+  chip.classList.toggle('selected', chk.checked);
+  updateCount();
+}
+
+function updateCount() {
+  const sel = document.querySelectorAll('#symptomGrid input:checked').length;
+  document.getElementById('selCount').textContent = sel;
+  document.getElementById('sosBtn').disabled = sel === 0;
+}
+
+function clearSymptoms() {
+  document.querySelectorAll('#symptomGrid input').forEach(c => c.checked = false);
+  document.querySelectorAll('.sym-chip').forEach(c => c.classList.remove('selected'));
+  updateCount();
+}
+
+/* ── Feature 1 + 3: Evaluate SOS ────────────────────────── */
+async function evaluateSOS() {
+  const checked = [...document.querySelectorAll('#symptomGrid input:checked')]
+                    .map(c => c.id.replace('chk_',''));
+  if (!checked.length) { toast('Select at least one symptom','warning'); return; }
+
+  const btn = document.getElementById('sosBtn');
+  btn.textContent = '⏳ Analysing...';
+  btn.disabled = true;
+
+  const result = await api('sos.cgi', {
+    action:   'evaluate_sos',
+    symptoms: checked.join(',')
+  });
+
+  btn.textContent = '🚨 Evaluate My Risk';
+  btn.disabled = false;
+
+  if (!result || !result.ok) { toast('Error evaluating SOS','error'); return; }
+
+  lastResult = result;
+  displayRiskResult(result.sos_result);
+
+  /* auto-advance to step 2 */
+  showStep(2, document.querySelectorAll('.step-tab')[1]);
+  toast(
+    result.sos_result.level === 'CRITICAL' ? '🚨 CRITICAL risk detected!' :
+    result.sos_result.level === 'HIGH'     ? '⚠️ HIGH risk — doctor notified' :
+    'Risk assessment complete', 
+    result.sos_result.level === 'CRITICAL' ? 'error' :
+    result.sos_result.level === 'HIGH'     ? 'warning' : 'info',
+    6000
+  );
+}
+
+function displayRiskResult(r) {
+  const pct = Math.min((r.score / 100) * 100, 100);
+  const bar  = document.getElementById('riskBar');
+  const cls  = 'risk-'+r.level;
+  bar.style.width = pct + '%';
+  bar.className   = 'risk-bar-fill ' + cls;
+
+  document.getElementById('scoreLabel').textContent = `Score: ${r.score} / 100`;
+
+  const badge = document.getElementById('riskBadge');
+  badge.innerHTML = `<span class="risk-badge badge-${r.level}">${r.level}</span>`;
+
+  document.getElementById('adviceBox').textContent = r.advice;
+
+  const notif = document.getElementById('doctorNotifiedBox');
+  const ambu  = document.getElementById('ambulanceBox');
+  notif.style.display = r.notify_doctor ? 'flex' : 'none';
+  ambu.style.display  = r.call_ambulance ? 'block' : 'none';
+
+  /* show selected symptoms */
+  const sel = [...document.querySelectorAll('#symptomGrid input:checked')]
+                .map(c => document.querySelector(`label[id="sym_${c.id.replace('chk_','')}"] span`).textContent);
+  document.getElementById('selectedSymptomsBox').innerHTML =
+    `<strong>Symptoms reported:</strong> ${sel.join(', ')}`;
+}
+
+/* ── Feature 2 + 5: Load hospitals ──────────────────────── */
+async function loadHospitals() {
+  document.getElementById('hospitalList').innerHTML =
+    '<p style="color:var(--text-soft)">Running Dijkstra\'s Algorithm...</p>';
+
+  const need_icu = document.getElementById('needIcu').checked ? 1 : 0;
+  const need_bb  = document.getElementById('needBB').checked  ? 1 : 0;
+  const need_mat = document.getElementById('needMat').checked ? 1 : 0;
+
+  const res = await fetch(
+    `/cgi-bin/sos.cgi?action=get_hospitals&need_icu=${need_icu}&need_blood_bank=${need_bb}&need_maternity=${need_mat}`
+  );
+  const data = await res.json();
+  if (!data.ok) { document.getElementById('hospitalList').innerHTML = '<p class="alert alert-error">Failed to load hospitals</p>'; return; }
+
+  const list = document.getElementById('hospitalList');
+  if (!data.hospitals || !data.hospitals.length) {
+    list.innerHTML = '<p style="color:var(--text-soft)">No hospitals match your criteria. Try relaxing filters.</p>';
+    return;
+  }
+
+  list.innerHTML = data.hospitals.map((h,i) => `
+    <div class="hosp-card">
+      <div class="hosp-rank-badge rank-${i+1}">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.98rem;margin-bottom:.25rem">${h.name}</div>
+        <div style="font-size:.82rem;color:var(--text-soft);margin-bottom:.5rem">📍 ${h.address} &nbsp;·&nbsp; 📞 ${h.phone}</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">
+          ${h.has_icu       ? '<span class="badge b-confirmed" style="font-size:.7rem">✓ ICU</span>'        : ''}
+          ${h.has_blood_bank? '<span class="badge b-confirmed" style="font-size:.7rem">✓ Blood Bank</span>': ''}
+          ${h.has_maternity ? '<span class="badge b-confirmed" style="font-size:.7rem">✓ Maternity</span>' : ''}
+          ${h.is_24h        ? '<span class="badge b-confirmed" style="font-size:.7rem">✓ 24H</span>'       : ''}
+          <span class="badge b-info" style="font-size:.7rem">🛏 ${h.available_beds} beds</span>
+        </div>
+        <div style="display:flex;gap:1rem;font-size:.82rem;color:var(--text-mid)">
+          <span>🗺 ${h.distance_km} km</span>
+          <span>⭐ Score: ${h.score}</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="callNum('${h.phone}')">📞 Call</button>
+    </div>`).join('');
+}
+
+/* ── Feature 4: Pregnancy lifecycle status ───────────────── */
+async function loadPregState() {
+  const data = await api('sos.cgi', { action: 'get_preg_status' });
+  if (!data || !data.ok) return;
+
+  const ps  = data.preg_status;
+  const box = document.getElementById('pregStateBox');
+
+  if (!ps.near_delivery && !ps.overdue && ps.week < 37) return;
+
+  const cls = ps.overdue           ? 'state-OVERDUE' :
+              ps.near_delivery      ? 'state-NEAR_DELIVERY' : 'state-default';
+  const icon= ps.overdue ? '⚠️' : ps.near_delivery ? '🤰' : 'ℹ️';
+
+  box.innerHTML = `
+    <div class="preg-state-card ${cls} fu mb-2">
+      <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+        <div style="font-size:2rem">${icon}</div>
+        <div>
+          <div style="font-weight:800;font-size:1rem;margin-bottom:.2rem">
+            ${ps.state} — Week ${ps.week}
+          </div>
+          <p style="font-size:.88rem;margin:0;line-height:1.55">${ps.advice}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── Util ─────────────────────────────────────────────────── */
+function callNum(n) { if (confirm(`Call ${n}?`)) window.open('tel:'+n); }
+
+/* ── Init ─────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  loadSymptoms();
+  loadPregState();
+});
+</script>
+</body>
+</html>

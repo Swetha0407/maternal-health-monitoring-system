@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pregnancy & Baby — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.week-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:.4rem; margin-top:.75rem; }
+.week-pill { height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; cursor:pointer; transition:var(--tr); border:1.5px solid var(--border-soft); background:var(--warm-white); color:var(--text-soft); }
+.week-pill:hover  { border-color:var(--brand); color:var(--brand); }
+.week-pill.current { background:var(--brand); color:#fff; border-color:var(--brand); box-shadow:0 3px 10px rgba(196,82,106,.3); }
+.week-pill.past    { background:var(--brand-light); color:var(--brand-dark); border-color:var(--brand-light); }
+.tip-card { background:var(--brand-pale); border-radius:var(--radius-sm); padding:1rem; border-left:3px solid var(--brand); margin-bottom:.6rem; }
+.tip-card p { font-size:.88rem; color:var(--text-mid); }
+.trimester-label { background:linear-gradient(135deg,var(--brand),var(--brand-dark)); color:#fff; padding:.3rem .9rem; border-radius:50px; font-size:.75rem; font-weight:700; display:inline-block; margin-bottom:.75rem; }
+</style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo"><img src="../assets/logo2.png" alt="Embrio"><span class="brand-name">Embrio</span></div>
+      <div class="sidebar-role sidebar-role-tag">Patient Portal</div>
+      <div class="sidebar-user sidebar-user-name"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/embrio/patient/dashboard.html"><span class="ni">🏠</span> Dashboard</a>
+      <a href="/embrio/patient/records.html">  <span class="ni">📊</span> Health Records</a>
+      <a href="/embrio/patient/pregnancy.html" class="active"><span class="ni">🤰</span> Pregnancy & Baby</a>
+      <a href="/embrio/patient/appointments.html"><span class="ni">📅</span> Appointments</a>
+      <a href="/embrio/patient/emergency.html"><span class="ni">🚨</span> Emergency</a>
+      <a href="/embrio/patient/profile.html"> <span class="ni">👤</span> My Profile</a>
+    </nav>
+    <div class="sidebar-foot"><button class="btn btn-sm btn-block" data-logout style="border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent">🚪 Logout</button></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="page-header">
+      <div><h2>🤰 Pregnancy & Baby</h2><p>Track your pregnancy journey and baby's growth week by week</p></div>
+    </div>
+
+    <!-- Pregnancy progress card -->
+    <div class="card fu mb-2">
+      <div class="card-header">
+        <div class="card-icon ci-brand">🤰</div>
+        <div>
+          <h3 style="font-size:1rem">Your Pregnancy Progress</h3>
+          <p style="font-size:.8rem;color:var(--text-soft)" id="trimTag">Loading...</p>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-size:2rem;font-weight:700;font-family:'Playfair Display',serif;color:var(--brand-dark);line-height:1"><span id="currentWeek">—</span></div>
+          <div style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">Weeks</div>
+        </div>
+      </div>
+      <div class="preg-bar-bg" style="height:14px"><div class="preg-bar-fill" id="pregBigBar" style="width:0%;height:100%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:.4rem">
+        <span style="font-size:.72rem;color:var(--text-soft)">Week 1</span>
+        <span style="font-size:.72rem;color:var(--text-soft)">Week 14 — 2nd Tri</span>
+        <span style="font-size:.72rem;color:var(--text-soft)">Week 28 — 3rd Tri</span>
+        <span style="font-size:.72rem;color:var(--text-soft)">Week 40 🎉</span>
+      </div>
+      <div style="display:flex;gap:1.5rem;margin-top:1.25rem;flex-wrap:wrap">
+        <div><div style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">Due Date</div><div style="font-weight:700;color:var(--brand-dark)" id="dueDateBig">—</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">Days Remaining</div><div style="font-weight:700;color:var(--brand-dark)" id="daysLeft">—</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">Trimester</div><div style="font-weight:700;color:var(--brand-dark)" id="triLabel">—</div></div>
+      </div>
+    </div>
+
+    <!-- Baby info + weekly tips -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+      <div class="baby-card fu d1">
+        <div class="card-header" style="border:none;padding:0;margin-bottom:1rem">
+          <div class="card-icon ci-brand">👶</div>
+          <div><h3 style="font-size:1rem">Baby This Week</h3><p style="font-size:.8rem;color:var(--text-soft)" id="babyWeekLabel">Week —</p></div>
+        </div>
+        <span class="baby-emoji" id="babyEmoji" style="font-size:3.5rem;display:block;margin-bottom:.75rem">🌱</span>
+        <div style="margin-bottom:.5rem">
+          <span style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">SIZE</span>
+          <p style="font-size:1.1rem;font-weight:700;color:var(--brand-dark)" id="babySize">—</p>
+        </div>
+        <div style="margin-bottom:.5rem">
+          <span style="font-size:.72rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em">DEVELOPMENT</span>
+          <p style="font-size:.88rem;color:var(--text-mid);line-height:1.6" id="babyDev">—</p>
+        </div>
+        <div class="tip-card mt-2">
+          <p>💡 <strong>Tip:</strong> <span id="babyTip">—</span></p>
+        </div>
+      </div>
+
+      <div class="card fu d2">
+        <div class="card-header">
+          <div class="card-icon ci-brand">📅</div>
+          <div><h3 style="font-size:1rem">Trimester Guide</h3><p style="font-size:.8rem;color:var(--text-soft)">What to expect</p></div>
+        </div>
+        <div id="trimGuide" style="font-size:.88rem;line-height:1.7;color:var(--text-mid)">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Week picker -->
+    <div class="card fu d3">
+      <div class="card-header">
+        <div class="card-icon ci-sand">📆</div>
+        <h3 style="font-size:1rem">Browse by Week</h3>
+      </div>
+      <p style="font-size:.82rem;color:var(--text-soft);margin-bottom:.5rem">Click any week to see baby development info</p>
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+  </main>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner" style="grid-template-columns:repeat(5,1fr)">
+    <a href="/embrio/patient/dashboard.html"><span class="mn-icon">🏠</span>Home</a>
+    <a href="/embrio/patient/records.html">  <span class="mn-icon">📊</span>Records</a>
+    <a href="/embrio/patient/pregnancy.html" class="active"><span class="mn-icon">🤰</span>Pregnancy</a>
+    <a href="/embrio/patient/appointments.html"><span class="mn-icon">📅</span>Appts</a>
+    <a href="/embrio/patient/emergency.html"><span class="mn-icon">🚨</span>SOS</a>
+  </div>
+</nav>
+
+<script src="../js/shared.js"></script>
+<script>
+const trimGuides = {
+  1: { label:'First Trimester (Weeks 1–13)', content:`<strong>Key Changes:</strong><br>• Morning sickness and fatigue are common<br>• Baby's major organs begin forming<br>• Avoid alcohol, smoking and raw food<br>• Start prenatal vitamins with folic acid<br><br><strong>Tests to expect:</strong> Blood tests, ultrasound, genetic screening` },
+  2: { label:'Second Trimester (Weeks 14–27)', content:`<strong>Key Changes:</strong><br>• Morning sickness usually reduces<br>• Baby's movements felt around week 18–20<br>• Your belly becomes more visible<br>• Energy typically increases<br><br><strong>Tests to expect:</strong> Anatomy scan (week 20), glucose tolerance test` },
+  3: { label:'Third Trimester (Weeks 28–40)', content:`<strong>Key Changes:</strong><br>• Baby gains weight rapidly<br>• Braxton Hicks contractions may begin<br>• Sleep may become difficult<br>• Prepare birth plan with your doctor<br><br><strong>Tests to expect:</strong> Weekly check-ups, GBS test, fetal monitoring` }
+};
+
+let patientWeek = 0;
+
+async function loadPregnancy() {
+  const data = await api('patient.cgi', { action: 'dashboard' });
+  if (!data || !data.ok) return;
+  patientWeek = data.pregnancy_week || 0;
+
+  document.getElementById('currentWeek').textContent = patientWeek;
+  document.getElementById('pregBigBar').style.width = Math.min((patientWeek/40)*100,100) + '%';
+  document.getElementById('trimTag').textContent = trimesterLabel(patientWeek);
+  document.getElementById('triLabel').textContent = trimesterLabel(patientWeek);
+  document.getElementById('dueDateBig').textContent = data.due_date || 'Not set';
+
+  if (data.due_date && data.due_date !== 'Not set') {
+    const due = new Date(data.due_date.split(' ').reverse().join('-'));
+    const days = Math.max(0, Math.ceil((due - new Date()) / 86400000));
+    document.getElementById('daysLeft').textContent = days + ' days';
+  } else { document.getElementById('daysLeft').textContent = '—'; }
+
+  const babyMap = [
+  { max:4,  emoji:'🌱', size:'Poppy seed (0.1cm)', dev:'Implantation begins. Cells dividing rapidly.', tip:'Start folic acid daily.' },
+  { max:8,  emoji:'🫘', size:'Kidney bean (1.6cm)', dev:'Heart is beating. Limb buds forming.', tip:'Avoid smoking and alcohol.' },
+  { max:12, emoji:'🟢', size:'Lime (5.4cm)', dev:'All major organs formed.', tip:'First trimester screening recommended.' },
+  { max:16, emoji:'🥑', size:'Avocado (11.6cm)', dev:'Baby can hear sounds.', tip:'Iron-rich diet important now.' },
+  { max:20, emoji:'🍌', size:'Banana (16.5cm)', dev:'Movements felt. Hearing develops.', tip:'Anatomy scan recommended.' },
+  { max:24, emoji:'🌽', size:'Corn (30cm)', dev:'Lungs developing rapidly.', tip:'Glucose test recommended.' },
+  { max:28, emoji:'🍆', size:'Eggplant (37cm)', dev:'Eyes can open and close.', tip:'Count fetal movements daily.' },
+  { max:32, emoji:'🎃', size:'Squash (42cm)', dev:'Bones hardening and fat storing.', tip:'Sleep on left side.' },
+  { max:36, emoji:'🍈', size:'Honeydew (47cm)', dev:'Nearly fully developed.', tip:'Prepare hospital bag.' },
+  { max:42, emoji:'🍉', size:'Watermelon (51cm)', dev:'Ready for birth!', tip:'Watch for labor signs.' }
+];
+
+const baby = babyMap.find(b => patientWeek <= b.max) || babyMap[babyMap.length-1];
+
+showBabyInfo(baby, patientWeek);
+  buildWeekGrid();
+
+  const tri = patientWeek <= 13 ? 1 : patientWeek <= 27 ? 2 : 3;
+  document.getElementById('trimGuide').innerHTML = `<div class="trimester-label">${trimGuides[tri].label}</div><br>${trimGuides[tri].content}`;
+}
+
+function showBabyInfo(baby, week) {
+  if (!baby) return;
+  document.getElementById('babyWeekLabel').textContent = 'Week ' + week;
+  document.getElementById('babyEmoji').textContent = baby.emoji || '🌱';
+  document.getElementById('babySize').textContent  = baby.size  || '—';
+  document.getElementById('babyDev').textContent   = baby.dev   || '—';
+  document.getElementById('babyTip').textContent   = baby.tip   || '—';
+}
+
+async function browseWeek(week) {
+  const data = await api('patient.cgi', { action: 'baby_info', week_override: week });
+  if (data && data.ok) {
+    showBabyInfo(data, week);
+    document.getElementById('babyWeekLabel').textContent = 'Week ' + week;
+    buildWeekGrid(week);
+  }
+}
+
+function buildWeekGrid(selected) {
+  const grid = document.getElementById('weekGrid');
+  const cur = selected || patientWeek;
+  grid.innerHTML = Array.from({length:40},(_,i)=>i+1).map(w =>
+    `<div class="week-pill ${w===cur?'current':w<patientWeek?'past':''}" onclick="browseWeek(${w})">W${w}</div>`
+  ).join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadPregnancy);
+</script>
+</body>
+</html>

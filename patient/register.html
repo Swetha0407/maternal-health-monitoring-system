@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Embrio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.reg-page { min-height:100vh; background:linear-gradient(135deg,var(--brand-pale),#fff,var(--brand-light)); display:flex; align-items:center; justify-content:center; padding:2rem; }
+.reg-card { background:#fff; border-radius:22px; box-shadow:var(--shadow-lg); width:min(720px,100%); overflow:hidden; border:1px solid var(--border-soft); }
+.reg-head { background:linear-gradient(135deg,var(--brand-deeper),var(--brand-dark),var(--brand)); padding:2.2rem; text-align:center; color:#fff; }
+.reg-head img { width:44px; margin:0 auto .7rem; filter:brightness(0) invert(1); }
+.reg-head h2 { color:#fff; font-size:1.5rem; }
+.reg-head p  { opacity:.8; font-size:.88rem; margin-top:.2rem; }
+.reg-body { padding:2.2rem 2.5rem; }
+
+.step-dots { display:flex; align-items:center; justify-content:center; gap:.5rem; margin-bottom:1.75rem; }
+.step-dot  { width:32px; height:32px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; color:var(--text-soft); transition:var(--tr); cursor:default; }
+.step-dot.active { border-color:var(--brand); background:var(--brand); color:#fff; }
+.step-dot.done   { border-color:var(--brand-dark); background:var(--brand-dark); color:#fff; }
+.step-line { flex:1; height:2px; background:var(--border); border-radius:1px; max-width:60px; transition:var(--tr); }
+.step-line.done { background:var(--brand-dark); }
+.step-label { font-size:.75rem; color:var(--text-soft); margin-top:.3rem; text-align:center; }
+
+.form-step { display:none; animation:fadeUp .35s ease; }
+.form-step.active { display:block; }
+
+.step-nav { display:flex; gap:.75rem; margin-top:1.5rem; }
+.step-nav .btn { flex:1; }
+
+.preg-vis { background:var(--brand-pale); border-radius:var(--radius-sm); padding:1rem; margin-bottom:.75rem; }
+.preg-vis-bar { height:8px; background:var(--border); border-radius:4px; margin:.5rem 0; overflow:hidden; }
+.preg-vis-fill { height:100%; background:linear-gradient(90deg,var(--brand-light),var(--brand)); border-radius:4px; transition:width .4s; }
+
+.pw-strength { height:4px; border-radius:2px; margin-top:.4rem; transition:all .3s; }
+.pw-weak   { background:#e74c3c; width:33%; }
+.pw-medium { background:#f39c12; width:66%; }
+.pw-strong { background:#27ae60; width:100%; }
+</style>
+</head>
+<body>
+<div class="reg-page">
+  <div class="reg-card">
+    <div class="reg-head">
+      <img src="../assets/logo2.png" alt="Embrio">
+      <h2>Create Your Account</h2>
+      <p>Register as a patient to begin your journey with Embrio</p>
+    </div>
+    <div class="reg-body">
+
+      <!-- Step indicators -->
+      <div>
+        <div class="step-dots">
+          <div class="step-dot active" id="dot1">1</div>
+          <div class="step-line" id="line1"></div>
+          <div class="step-dot" id="dot2">2</div>
+          <div class="step-line" id="line2"></div>
+          <div class="step-dot" id="dot3">3</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin:-1rem 0 1.5rem;padding:0 .5rem">
+          <div class="step-label">Personal Info</div>
+          <div class="step-label">Pregnancy Info</div>
+          <div class="step-label">Security</div>
+        </div>
+      </div>
+
+      <div id="regAlert"></div>
+
+      <form id="regForm">
+        <!-- Step 1: Personal -->
+        <div class="form-step active" id="step1">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" id="fullName" placeholder="e.g. Priya Menon">
+            <div class="form-error">Full name is required</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Age *</label>
+              <input type="number" name="age" id="ageInp" placeholder="25" min="12" max="60">
+              <div class="form-error">Age must be 12–60</div>
+            </div>
+            <div class="form-group">
+              <label>Date of Birth *</label>
+              <input type="date" name="dob" id="dobInp">
+              <div class="form-error">Date of birth is required</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" id="phoneInp" placeholder="9876543210">
+            <div class="form-error">Enter a valid 10-digit phone number</div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" name="email" id="emailInp" placeholder="priya@example.com">
+            <div class="form-error">Enter a valid email address</div>
+          </div>
+          <div class="form-group">
+            <label>Home Address</label>
+            <textarea name="address" placeholder="House No, Street, City, State"></textarea>
+          </div>
+          <div class="step-nav">
+            <button type="button" class="btn btn-primary" onclick="goStep(2)">Next: Pregnancy Info →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Pregnancy -->
+        <div class="form-step" id="step2">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Blood Group</label>
+              <select name="blood_group">
+                <option value="">Select</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact</label>
+              <input type="tel" name="emergency_contact" placeholder="Spouse / family number">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Last Menstrual Period (LMP)</label>
+              <input type="date" name="lmp_date" id="lmpInp" onchange="updatePreg()">
+            </div>
+            <div class="form-group">
+              <label>Current Pregnancy Week</label>
+              <input type="number" name="pregnancy_week" id="pregWeek" placeholder="e.g. 16" min="0" max="42" oninput="updatePregBar()">
+              <div class="form-error">Week must be 0–42</div>
+            </div>
+          </div>
+
+          <!-- Visual pregnancy progress -->
+          <div class="preg-vis">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:.82rem;font-weight:600;color:var(--text-mid)">Pregnancy Stage</span>
+              <span style="font-size:.78rem;color:var(--brand-dark);font-weight:700" id="trimLabel">Enter week above</span>
+            </div>
+            <div class="preg-vis-bar"><div class="preg-vis-fill" id="pregFill" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--text-soft)"><span>Week 1</span><span>Week 14</span><span>Week 28</span><span>Week 40</span></div>
+          </div>
+
+          <div class="step-nav">
+            <button type="button" class="btn btn-outline" onclick="goStep(1)">← Back</button>
+            <button type="button" class="btn btn-primary" onclick="goStep(3)">Next: Security →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Password -->
+        <div class="form-step" id="step3">
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" name="password" id="pwInp" placeholder="Minimum 8 characters" oninput="checkPw(this.value)">
+            <div class="pw-strength" id="pwBar"></div>
+            <div class="form-error">Minimum 8 characters required</div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <input type="password" name="confirm_password" id="cpwInp" placeholder="Re-enter your password">
+            <div class="form-error">Passwords do not match</div>
+          </div>
+
+          <!-- Summary -->
+          <div style="background:var(--brand-pale);border-radius:var(--radius-sm);padding:1.1rem;margin-bottom:1rem;border:1px solid var(--border-soft)">
+            <p style="font-size:.8rem;font-weight:700;color:var(--brand-dark);margin-bottom:.5rem">📋 Registration Summary</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem;font-size:.82rem;color:var(--text-mid)">
+              <span>Name: <strong id="sumName">—</strong></span>
+              <span>Age: <strong id="sumAge">—</strong></span>
+              <span>Blood Group: <strong id="sumBG">—</strong></span>
+              <span>Week: <strong id="sumWeek">—</strong></span>
+            </div>
+          </div>
+
+          <div id="regAlert2"></div>
+
+          <div class="step-nav">
+            <button type="button" class="btn btn-outline" onclick="goStep(2)">← Back</button>
+            <button type="submit" class="btn btn-primary" id="regBtn">🌸 Create Account</button>
+          </div>
+          <p style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--text-soft)">
+            Already have an account? <a href="/embrio/shared/login.html" style="color:var(--brand);font-weight:600">Login here</a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../js/shared.js"></script>
+<script>
+let currentStep = 1;
+
+function goStep(n) {
+  // Validate step 1 before moving
+  if (n === 2 && currentStep === 1) {
+    const name  = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('emailInp').value.trim();
+    const phone = document.getElementById('phoneInp').value.trim();
+    const age   = parseInt(document.getElementById('ageInp').value);
+    const dob   = document.getElementById('dobInp').value;
+    let ok = true;
+    if (!name)  { fieldError(document.getElementById('fullName'),  'Name required'); ok=false; }
+    if (!email || !isValidEmail(email)) { fieldError(document.getElementById('emailInp'), 'Valid email required'); ok=false; }
+    if (!phone || !isValidPhone(phone)) { fieldError(document.getElementById('phoneInp'), 'Valid phone required'); ok=false; }
+    if (isNaN(age)||age<12||age>60)     { fieldError(document.getElementById('ageInp'),   'Age must be 12–60'); ok=false; }
+    if (!dob)   { fieldError(document.getElementById('dobInp'), 'Date of birth required'); ok=false; }
+    if (!ok) return;
+  }
+  // Fill summary on step 3
+  if (n === 3) {
+    document.getElementById('sumName').textContent = document.getElementById('fullName').value || '—';
+    document.getElementById('sumAge').textContent  = document.getElementById('ageInp').value   || '—';
+    document.getElementById('sumBG').textContent   = document.querySelector('[name="blood_group"]').value || '—';
+    document.getElementById('sumWeek').textContent = document.getElementById('pregWeek').value  || '—';
+  }
+
+  // Update dots
+  document.getElementById('step'+currentStep).classList.remove('active');
+  const prevDot = document.getElementById('dot'+currentStep);
+  prevDot.classList.remove('active');
+  if (n > currentStep) prevDot.classList.add('done');
+  if (n < currentStep) prevDot.classList.remove('done');
+
+  currentStep = n;
+  document.getElementById('step'+currentStep).classList.add('active');
+  document.getElementById('dot'+currentStep).classList.add('active');
+
+  // Lines
+  for (let i=1;i<=2;i++) {
+    document.getElementById('line'+i).classList.toggle('done', i < currentStep);
+  }
+}
+
+function checkPw(pw) {
+  const bar = document.getElementById('pwBar');
+  if (!pw) { bar.className = 'pw-strength'; return; }
+  const strong = pw.length>=10 && /[A-Z]/.test(pw) && /\d/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+  const medium = pw.length >= 8;
+  bar.className = 'pw-strength ' + (strong ? 'pw-strong' : medium ? 'pw-medium' : 'pw-weak');
+}
+
+function updatePregBar() {
+  const w = parseInt(document.getElementById('pregWeek').value) || 0;
+  document.getElementById('pregFill').style.width = Math.min((w/40)*100, 100) + '%';
+  document.getElementById('trimLabel').textContent = trimesterLabel(w);
+}
+
+function updatePreg() {
+  const lmp = document.getElementById('lmpInp').value;
+  if (!lmp) return;
+  const weeks = Math.floor((new Date() - new Date(lmp)) / (1000*60*60*24*7));
+  if (weeks >= 0 && weeks <= 42) {
+    document.getElementById('pregWeek').value = weeks;
+    updatePregBar();
+  }
+}
+
+document.getElementById('regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw  = document.getElementById('pwInp').value;
+  const cpw = document.getElementById('cpwInp').value;
+  const alertEl = document.getElementById('regAlert2');
+  alertEl.innerHTML = '';
+
+  if (pw.length < 8) { fieldError(document.getElementById('pwInp'), 'Minimum 8 characters'); return; }
+  if (pw !== cpw)    { fieldError(document.getElementById('cpwInp'), 'Passwords do not match'); return; }
+
+  const data = Object.fromEntries(new FormData(e.target));
+  data.action = 'register';
+
+  const result = await api('auth.cgi', data);
+  if (!result) return;
+
+  if (result.ok) {
+    toast('Registration successful! Redirecting to login...', 'success');
+    setTimeout(() => { window.location.href = '/embrio/shared/login.html'; }, 1800);
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">❌ ${result.message}</div>`;
+  }
+});
+</script>
+</body>
+</html>
